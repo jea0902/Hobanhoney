@@ -14,7 +14,7 @@ export const dynamic = "force-dynamic";
 export default function Home() {
   return (
     <div className="min-h-screen bg-white pb-14 dark:bg-gray-950 lg:pb-0 lg:pl-56">
-      <AutoRefresh intervalMs={10000} />
+      <AutoRefresh intervalMs={30000} />
       <Navbar active="home" />
       <main className="min-w-0">
         <MarketOverview />

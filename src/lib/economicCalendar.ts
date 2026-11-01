@@ -1,3 +1,4 @@
+import { unstable_cache } from "next/cache";
 import { logEvent } from "@/lib/logger";
 
 // 증시 캘린더 (TODO.md 21번). 한 출처로 다 되는 무료 API가 없어서 세 가지를 합친다.
@@ -539,7 +540,7 @@ function dateOnlyEvent(date: string, country: string, title: string): CalendarEv
 }
 
 // 이틀 전(한국시간)부터 2주 뒤까지, 시간순. 지난 일정은 결과를 보여 주려고 남긴다.
-export async function getEconomicCalendar(): Promise<CalendarEvent[]> {
+async function buildEconomicCalendar(): Promise<CalendarEvent[]> {
   const now = Date.now();
   const from = kstDate(now - DAYS_BEHIND * DAY_MS);
   const to = kstDate(now + DAYS_AHEAD * DAY_MS);
@@ -639,3 +640,10 @@ export async function getEconomicCalendar(): Promise<CalendarEvent[]> {
   );
   return events;
 }
+
+// 공식 일정 페이지 5곳의 HTML을 해석하고 20여 번 가져오는 무거운 계산이라, 홈이 새로고침될 때마다 다시 하지 않고
+// 1시간 동안 결과를 재사용한다 (Vercel CPU 한도 때문, 2026-10-31). 일정은 거의 안 바뀌고 발표 결과(actual)도
+// 한 시간 늦어도 괜찮다. 가격처럼 바로 보여야 하는 값에는 쓰지 않는다 (TODO 7번: 캐시가 오래된 값을 주는 문제).
+export const getEconomicCalendar = unstable_cache(buildEconomicCalendar, ["economic-calendar"], {
+  revalidate: 3600,
+});
