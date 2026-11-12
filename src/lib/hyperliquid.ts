@@ -32,7 +32,8 @@ export async function getHyperliquidPositions(
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ type: "clearinghouseState", user: address }),
-      next: { revalidate: 10 },
+      // 페이지가 1분마다 새로 만들어지므로 같이 맞춤. 더 짧으면 페이지 재생성도 그만큼 잦아져 Vercel 사용량이 늘어남.
+      next: { revalidate: 60 },
     });
     const json = await res.json();
     const assetPositions = json?.assetPositions;

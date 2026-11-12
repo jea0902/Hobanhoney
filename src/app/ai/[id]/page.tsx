@@ -20,7 +20,10 @@ import {
 import type { AiTrade } from "@/lib/aiInvestors";
 import { toKstMonth } from "@/lib/closedTrades";
 
-export const dynamic = "force-dynamic";
+// 요청마다 서버에서 새로 만들면 Vercel 무료 한도를 넘겨서(2026-11 사이트 정지) 1분에 한 번만 새로 만든다.
+// force-static이어야 Supabase 등의 no-store fetch가 있어도 요청마다 렌더링하는 방식으로 바뀌지 않는다.
+export const dynamic = "force-static";
+export const revalidate = 60;
 
 export function generateMetadata({ params }: { params: { id: string } }): Metadata {
   const meta = AI_TRADERS.find((ai) => ai.id === params.id);

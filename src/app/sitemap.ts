@@ -7,8 +7,9 @@ import { FOUNDER_TRADER_NAME } from "@/lib/founderTrader";
 
 const siteUrl = process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000";
 
-// 트레이더 페이지 목록이 DB에서 나오므로, 빌드 시점이 아니라 요청마다 만든다(새 트레이더가 바로 포함되게).
-export const dynamic = "force-dynamic";
+// 트레이더 페이지 목록이 DB에서 나오므로 빌드 때 한 번이 아니라 1시간마다 다시 만든다(새 트레이더가 포함되게).
+export const dynamic = "force-static";
+export const revalidate = 3600;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const { data } = await getSupabase().from("positions").select("trader_name");
