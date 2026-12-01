@@ -22,3 +22,13 @@ export async function getBalanceSnapshots(): Promise<BalanceSnapshot[]> {
     recordedAt: row.recorded_at,
   }));
 }
+
+export async function getLastSnapshotAt(): Promise<number | null> {
+  const supabase = getSupabase();
+  const { data } = await supabase
+    .from("balance_snapshots")
+    .select("recorded_at")
+    .order("recorded_at", { ascending: false })
+    .limit(1);
+  return data?.[0] ? Date.parse(data[0].recorded_at) : null;
+}
