@@ -2,7 +2,7 @@ import Link from "next/link";
 import { getSupabase } from "@/lib/supabase";
 import { displaySymbol } from "@/lib/symbol";
 import { getUsdtKrwRate } from "@/lib/bithumb";
-import { getUnrealizedPnl, getReturnRatePercent } from "@/lib/positionMath";
+import { getUnrealizedPnl, getReturnRatePercent, getPayoffRatio } from "@/lib/positionMath";
 import { countDirections, getTraderGroups, withRepresentativePosition } from "@/lib/traderGroups";
 import type { TraderStats, TraderGroup } from "@/lib/traderGroups";
 import type { PositionRow } from "@/types/position";
@@ -63,6 +63,7 @@ const TABLE_HEADERS = [
   "손익(USDT)",
   "규모",
   "누적 승률",
+  "손익비",
   "경과",
 ];
 
@@ -241,6 +242,33 @@ function WinRateCell({ stats }: { stats: TraderStats }) {
   );
 }
 
+// 손익비 = 승리 포지션 평균 수익 ÷ 패배 포지션 평균 손실 (증거금 대비 %). 아래 줄에 평균 수익/손실을 같이 보여준다.
+function PayoffDisplay({ stats }: { stats: TraderStats }) {
+  const { avgWinPercent, avgLossPercent } = stats;
+  if (avgWinPercent === null && avgLossPercent === null)
+    return <span className="text-base text-gray-300 dark:text-gray-600">—</span>;
+  const ratio = getPayoffRatio(avgWinPercent, avgLossPercent);
+  const color =
+    ratio === null ? "text-gray-400" : ratio >= 1 ? "text-red-500" : "text-blue-500";
+  return (
+    <>
+      <p className={`text-base font-bold ${color}`}>{ratio === null ? "—" : ratio.toFixed(1)}</p>
+      <p className="text-xs font-normal text-gray-400 dark:text-gray-500">
+        {avgWinPercent === null ? "—" : formatPercent(avgWinPercent)} /{" "}
+        {avgLossPercent === null ? "—" : formatPercent(avgLossPercent)}
+      </p>
+    </>
+  );
+}
+
+function PayoffCell({ stats }: { stats: TraderStats }) {
+  return (
+    <td className="whitespace-nowrap px-4 py-3 text-right">
+      <PayoffDisplay stats={stats} />
+    </td>
+  );
+}
+
 function TraderCard({
   trader,
   markPrice,
@@ -256,8 +284,15 @@ function TraderCard({
     <div className="rounded-2xl border border-gray-100 bg-white p-4 shadow-sm dark:border-gray-800 dark:bg-gray-900">
       <div className="flex items-center justify-between">
         <TraderName trader={trader} />
-        <div className="text-right">
-          <WinRateDisplay stats={trader.stats} />
+        <div className="flex gap-5 text-right">
+          <div>
+            <p className="text-xs text-gray-400 dark:text-gray-500">승률</p>
+            <WinRateDisplay stats={trader.stats} />
+          </div>
+          <div>
+            <p className="text-xs text-gray-400 dark:text-gray-500">손익비</p>
+            <PayoffDisplay stats={trader.stats} />
+          </div>
         </div>
       </div>
 
@@ -348,6 +383,7 @@ function TraderRow({
           포지션 없음
         </td>
         <WinRateCell stats={trader.stats} />
+        <PayoffCell stats={trader.stats} />
         {elapsedCell}
       </tr>
     );
@@ -365,6 +401,7 @@ function TraderRow({
           </span>
         </td>
         <WinRateCell stats={trader.stats} />
+        <PayoffCell stats={trader.stats} />
         {elapsedCell}
       </tr>
     );
@@ -405,6 +442,7 @@ function TraderRow({
         {row.quantity} · {row.leverage}x
       </td>
       <WinRateCell stats={trader.stats} />
+      <PayoffCell stats={trader.stats} />
       {elapsedCell}
     </tr>
   );

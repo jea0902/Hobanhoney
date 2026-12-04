@@ -49,6 +49,8 @@ export async function getFounderTrader() {
       losses: winRate.losses,
       total: winRate.total,
       winRate: winRate.winRate,
+      avgWinPercent: winRate.avgWinPercent,
+      avgLossPercent: winRate.avgLossPercent,
     },
   };
   return { trader, markPrice: top?.currentPrice ?? null, positions: positions ?? [] };
