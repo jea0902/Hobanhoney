@@ -41,8 +41,9 @@ export const HOBANHONEY_TARGET = "박호두";
 // 9/27 이전 박호두 기록은 관리자가 수동으로 넣어서 종료가격이 없다 → 자동 기록(종료가격 있음)부터 따라 한다.
 export const HOBANHONEY_FOLLOW_FROM = "2026-09-27";
 export const HOBANHONEY_MARGIN_RATIO = 0.1; // 매번 시드의 10%를 증거금으로
-export const HOBANHONEY_MAX_LIQUIDATIONS = 2; // 연속 강제청산이 이만큼 되면
-export const HOBANHONEY_BAN_DAYS = 7; // 이 기간 매매 금지
+// 박호두는 방송에서 크게 보이는 레버리지로 크로스 매매해서, 그대로 따라 하면 강제청산이 너무 많이 난다.
+// 2026-12-04 같은 기록으로 계산: 100% -85%, 50% -82%, 25% -52%, 10% -24% (모두 수수료 포함, 1배 미만은 1배로).
+export const HOBANHONEY_LEVERAGE_RATIO = 0.1; // 박호두 레버리지의 이 비율만 쓴다 (최소 1배)
 // Bybit 테이커 수수료와 BTC 기준 유지증거금률. 펀딩비는 계산하지 않는다.
 export const FUTURES_FEE = 0.00055;
 // Bybit 메이커 수수료. AI 워뇨띠의 지정가 체결(진입·물타기·익절)에 쓴다.

@@ -1,14 +1,13 @@
-// AI 호반꿀: 박호두가 포지션을 열면 같은 종목·레버리지·진입가로 반대 포지션을 잡고, 박호두가 닫을 때 같이 닫는다.
+// AI 호반꿀: 박호두가 포지션을 열면 같은 종목·진입가로 반대 포지션을 잡고, 박호두가 닫을 때 같이 닫는다.
 // 박호두는 큰 레버리지로 자주 잃다가 큰 추세 한 번에 크게 먹는 스타일이라, 매번 시드의 10%만 넣고
-// 연속 2번 강제청산되면 7일 쉰다.
+// 레버리지도 박호두의 10%만 쓴다.
 import {
   DEPOSIT_DAY,
   DEPOSIT_KRW,
   FUTURES_FEE,
-  HOBANHONEY_BAN_DAYS,
   HOBANHONEY_FOLLOW_FROM,
+  HOBANHONEY_LEVERAGE_RATIO,
   HOBANHONEY_MARGIN_RATIO,
-  HOBANHONEY_MAX_LIQUIDATIONS,
   HOBANHONEY_TARGET,
   MAINTENANCE_MARGIN,
   START,
@@ -92,7 +91,11 @@ async function loadFollowed(now: number) {
     followed.push({
       symbol: row.symbol,
       direction: row.direction === "Long" ? "Short" : "Long",
-      leverage: Number(row.leverage),
+      // 화면에 그대로 찍히므로 소수 첫째 자리까지만 (19 × 0.1이 1.9000000000000001로 나오는 것 방지)
+      leverage: Math.max(
+        1,
+        Math.round(Number(row.leverage) * HOBANHONEY_LEVERAGE_RATIO * 10) / 10,
+      ),
       entryPrice: Number(row.entry_price),
       openedAt,
       closedAt,
@@ -161,8 +164,6 @@ export async function runHobanhoney(market: Market) {
 
   let cash = 0;
   let invested = 0;
-  let liquidationStreak = 0;
-  let bannedUntil = 0;
   const open = new Map<Followed, OpenPosition>();
   const trades: TradeRow[] = [];
   const equity: EquityRow[] = [];
@@ -195,7 +196,6 @@ export async function runHobanhoney(market: Market) {
       invested += usd;
     } else if (event.kind === "open") {
       const f = event.followed;
-      if (event.time < bannedUntil) continue;
       const seed = cash + [...open.values()].reduce((sum, p) => sum + p.margin, 0);
       // 수수료(진입 금액 × 0.055%)까지 현금으로 낼 수 있는 만큼만
       const margin = Math.min(
@@ -216,7 +216,7 @@ export async function runHobanhoney(market: Market) {
         event.time,
         false,
         f.entryPrice,
-        `박호두 ${f.direction === "Long" ? "숏" : "롱"} 반대 진입 (증거금 $${margin.toFixed(2)}, 시드의 10%)`,
+        `박호두 ${f.direction === "Long" ? "숏" : "롱"} 반대 진입 (증거금 $${margin.toFixed(2)}, 시드의 10%, 레버리지 ${f.leverage.toFixed(1)}배)`,
       );
 
       // 진입 다음 분부터 박호두가 실제로 닫았을 시각까지 1분봉 고가·저가가 강제청산가에 닿았는지 본다.
@@ -236,22 +236,20 @@ export async function runHobanhoney(market: Market) {
       const position = event.position;
       if (!open.has(position.followed)) continue;
       open.delete(position.followed);
-      liquidationStreak += 1;
-      let reason = `강제청산 (증거금 $${position.margin.toFixed(2)} 손실)`;
-      if (liquidationStreak >= HOBANHONEY_MAX_LIQUIDATIONS) {
-        bannedUntil = event.time + HOBANHONEY_BAN_DAYS * DAY_MS;
-        liquidationStreak = 0;
-        reason += ` → 연속 ${HOBANHONEY_MAX_LIQUIDATIONS}번째라 ${kstDate(bannedUntil)}까지 매매 금지`;
-      }
-      trade(position, event.time, true, position.liquidationPrice, reason);
+      trade(
+        position,
+        event.time,
+        true,
+        position.liquidationPrice,
+        `강제청산 (증거금 $${position.margin.toFixed(2)} 손실)`,
+      );
     } else if (event.kind === "close") {
       const position = open.get(event.followed);
-      if (!position) continue; // 금지 기간이라 안 땄거나, 이미 강제청산됨
+      if (!position) continue; // 현금이 모자라 안 땄거나, 이미 강제청산됨
       open.delete(event.followed);
       const exit = event.followed.exitPrice!;
       const pnl = profit(position, exit);
       cash += Math.max(0, position.margin + pnl) - position.quantity * exit * FUTURES_FEE;
-      liquidationStreak = 0;
       trade(
         position,
         event.time,
