@@ -1,5 +1,5 @@
 import type { PositionRow } from "@/types/position";
-import { getAverageReturns, getWinRate } from "@/lib/positionMath";
+import { getWinRate } from "@/lib/positionMath";
 import { getMarkPrice } from "@/lib/bybit";
 
 export interface TraderStats {
@@ -8,8 +8,6 @@ export interface TraderStats {
   losses: number;
   total: number;
   winRate: number | null;
-  avgWinPercent: number | null;
-  avgLossPercent: number | null;
 }
 
 export interface TraderGroup {
@@ -61,13 +59,7 @@ export function getTraderStats(rows: PositionRow[], traderName: string): TraderS
   const draws = decided.filter((row) => row.result === "draw").length;
   const losses = decided.filter((row) => row.result === "loss").length;
   const total = decided.length;
-  const averages = getAverageReturns(
-    decided.map((row) => ({
-      result: row.result!,
-      percent: row.result_pnl_percent === null ? null : Number(row.result_pnl_percent),
-    })),
-  );
-  return { wins, draws, losses, total, winRate: getWinRate(wins, losses), ...averages };
+  return { wins, draws, losses, total, winRate: getWinRate(wins, losses) };
 }
 
 // positions는 최신순(created_at desc) 정렬이어야 각 트레이더의 rows[0]가 최근 활동이 된다.
