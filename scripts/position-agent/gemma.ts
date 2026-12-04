@@ -109,11 +109,13 @@ function parseReading(json: unknown): ScreenReading | null {
     const entryPrice = toNumber(p.entry_price);
     // 핵심 값이 하나라도 안 읽히면 이 화면 전체를 믿지 않는다 (호출한 쪽에서 보류 처리).
     if (!p.symbol || !direction || !size || !entryPrice) return null;
+    const symbol = String(p.symbol)
+      .toUpperCase()
+      .replace(/[^A-Z0-9]/g, "")
+      .replace(/PERP$/, "");
     positions.push({
-      symbol: String(p.symbol)
-        .toUpperCase()
-        .replace(/[^A-Z0-9]/g, "")
-        .replace(/PERP$/, ""),
+      // Gemma가 KORUUSDT를 KORUSDT로 읽는 일이 반복됨 (KORUSDT는 Bybit에 없는 종목)
+      symbol: symbol === "KORUSDT" ? "KORUUSDT" : symbol,
       direction,
       leverage: toNumber(p.leverage),
       size,
