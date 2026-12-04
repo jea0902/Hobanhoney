@@ -157,8 +157,17 @@ async function tick(trader: Trader, state: TraderState) {
     const key = positionKey(p.symbol, p.direction);
     state.lastConfirmedAt.set(key, now);
     const markPrice = p.markPrice ?? (p.positionValue ? p.positionValue / p.size : null);
-    if (markPrice !== null) state.lastMarkPrice.set(key, markPrice);
+    // 이 값이 나중에 종료가격으로 쓰이므로, 오독한 값(79,200을 79.2로 읽음 등)이 들어가지 않게 시세와 비교한다.
+    if (markPrice !== null && (await isNearMarket(p.symbol, markPrice))) {
+      state.lastMarkPrice.set(key, markPrice);
+    }
   }
+}
+
+// 화면에서 읽은 가격이 거래소 시세와 5% 넘게 다르면 오독으로 본다. 시세를 못 가져오면 판단할 수 없어 통과시킨다.
+async function isNearMarket(symbol: string, price: number) {
+  const market = await getMarkPrice(symbol);
+  return market === null || Math.abs(price - market) <= market * 0.05;
 }
 
 // 에이전트를 재시작하면 메모리가 비니, 그때는 행이 처음 등록된 시각부터 본다.
@@ -186,8 +195,15 @@ async function apply(
     const row = action.row;
     const key = positionKey(row.symbol ?? "", row.direction);
     // 포지션이 사라지면 종료가격도 화면에서 사라져서, 마지막으로 본 현재가로 대신한다.
-    const exitPrice = state.lastMarkPrice.get(key) ?? (await getMarkPrice(row.symbol ?? ""));
-    if (exitPrice === null) {
+    // 화면에서 읽은 가격이 진입가의 절반 미만이거나 2배 초과면 오독(79,200을 79.2로 읽은 적 있음)으로 보고 거래소 시세로 대신한다.
+    const isMisread = (price: number) =>
+      row.entry_price !== null && (price < row.entry_price * 0.5 || price > row.entry_price * 2);
+    const screenPrice = state.lastMarkPrice.get(key);
+    const exitPrice =
+      screenPrice !== undefined && !isMisread(screenPrice)
+        ? screenPrice
+        : await getMarkPrice(row.symbol ?? "");
+    if (exitPrice === null || isMisread(exitPrice)) {
       log(traderName, `종료가격을 알 수 없어 종료 보류: ${row.symbol} ${row.direction}`);
       return;
     }
