@@ -1,6 +1,6 @@
 import { getSupabase } from "@/lib/supabase";
 import type { ClosedTradeRecord } from "@/lib/bybitPrivate";
-import { getWinRate } from "@/lib/positionMath";
+import { getAverageReturns, getWinRate } from "@/lib/positionMath";
 
 export async function upsertClosedTrades(records: ClosedTradeRecord[]) {
   if (records.length === 0) return;
@@ -26,6 +26,8 @@ interface DirectionStats {
   losses: number;
   total: number;
   winRate: number | null;
+  avgWinPercent: number | null;
+  avgLossPercent: number | null;
 }
 
 export interface WinRateStats extends DirectionStats {
@@ -96,11 +98,18 @@ function getTradeResult(trade: GroupedTrade): TradeResult {
   return "draw";
 }
 
-function toStats(results: TradeResult[]): DirectionStats {
-  const wins = results.filter((result) => result === "win").length;
-  const draws = results.filter((result) => result === "draw").length;
-  const losses = results.filter((result) => result === "loss").length;
-  return { wins, draws, losses, total: results.length, winRate: getWinRate(wins, losses) };
+function toStats(trades: { result: TradeResult; percent: number | null }[]): DirectionStats {
+  const wins = trades.filter((trade) => trade.result === "win").length;
+  const draws = trades.filter((trade) => trade.result === "draw").length;
+  const losses = trades.filter((trade) => trade.result === "loss").length;
+  return {
+    wins,
+    draws,
+    losses,
+    total: trades.length,
+    winRate: getWinRate(wins, losses),
+    ...getAverageReturns(trades),
+  };
 }
 
 export async function getWinRateStats(): Promise<WinRateStats> {
@@ -111,16 +120,15 @@ export async function getWinRateStats(): Promise<WinRateStats> {
   const trades = groupIntoTrades((data ?? []) as ClosedTradeRow[]).map((trade) => ({
     direction: trade.direction,
     result: getTradeResult(trade),
+    percent: trade.margin > 0 ? (trade.pnl / trade.margin) * 100 : null,
   }));
-  const resultsOf = (direction?: "Long" | "Short") =>
-    trades
-      .filter((trade) => direction === undefined || trade.direction === direction)
-      .map((trade) => trade.result);
+  const tradesOf = (direction?: "Long" | "Short") =>
+    trades.filter((trade) => direction === undefined || trade.direction === direction);
 
   return {
-    ...toStats(resultsOf()),
-    long: toStats(resultsOf("Long")),
-    short: toStats(resultsOf("Short")),
+    ...toStats(tradesOf()),
+    long: toStats(tradesOf("Long")),
+    short: toStats(tradesOf("Short")),
   };
 }
 
