@@ -2,6 +2,8 @@ import { toKstMonth } from "@/lib/closedTrades";
 import type { MonthlyPnl } from "@/lib/closedTrades";
 import type { StoredCashFlow } from "@/lib/cashFlows";
 import type { BalanceSnapshot } from "@/lib/balanceSnapshots";
+import { computeCompliance } from "@/lib/principleCompliance";
+import type { JournalEntry } from "@/lib/tradeJournal";
 import MonthlyPerformanceView from "@/components/founder/MonthlyPerformanceView";
 import type { MonthRow } from "@/components/founder/MonthlyPerformanceView";
 
@@ -29,12 +31,15 @@ export default function MonthlyPerformance({
   monthlyPnl,
   cashFlows,
   snapshots,
+  journalEntries,
 }: {
   monthlyPnl: MonthlyPnl[];
   cashFlows: StoredCashFlow[];
   // 시간순(오래된 것 먼저) 정렬이어야 그 달 첫 스냅샷이 월초 자산이 된다.
   snapshots: BalanceSnapshot[];
+  journalEntries: JournalEntry[];
 }) {
+  const compliance = computeCompliance(journalEntries, snapshots, cashFlows);
   const currentMonth = toKstMonth(new Date().toISOString());
   const seedFlows = cashFlows.filter(
     (flow) => flow.coin === "USDT" && new Date(flow.occurredAt).getTime() >= TRACKING_START,
@@ -57,7 +62,12 @@ export default function MonthlyPerformance({
         .filter((flow) => flow.type === "deposit" && toKstMonth(flow.occurredAt) === month)
         .reduce((sum, flow) => sum + flow.amount, 0);
       const seed = monthStartEquity + monthDeposits;
-      return { ...pnl, seed, returnPercent: seed > 0 ? (pnl.total / seed) * 100 : null };
+      return {
+        ...pnl,
+        seed,
+        returnPercent: seed > 0 ? (pnl.total / seed) * 100 : null,
+        compliance: compliance.find((entry) => entry.month === month) ?? null,
+      };
     });
 
   return <MonthlyPerformanceView rows={rows} currentMonth={currentMonth} />;

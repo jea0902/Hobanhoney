@@ -8,6 +8,7 @@ import { getBalanceSnapshots } from "@/lib/balanceSnapshots";
 import { getCashFlows } from "@/lib/cashFlows";
 import { getMonthlyPnl, getPerformanceStats, getWinRateStats } from "@/lib/closedTrades";
 import type { PerformanceSummary } from "@/lib/closedTrades";
+import { getJournalEntries } from "@/lib/tradeJournal";
 import { getUsdtKrwRate } from "@/lib/bithumb";
 import { displaySymbol } from "@/lib/symbol";
 import { getSupabase } from "@/lib/supabase";
@@ -43,6 +44,7 @@ export default async function AdminAccountPage() {
     winRateStats,
     monthlyPnl,
     performance,
+    journalEntries,
     krwRate,
     notesResult,
   ] = await Promise.all([
@@ -53,6 +55,7 @@ export default async function AdminAccountPage() {
     getWinRateStats(),
     getMonthlyPnl(),
     getPerformanceStats(),
+    getJournalEntries(),
     getUsdtKrwRate(),
     getSupabase().from("founder_notes").select("id, kind, content").order("created_at"),
   ]);
@@ -205,7 +208,12 @@ export default async function AdminAccountPage() {
             실현손익 기준 · 시드 = 월초 자산 + 그 달 입금 (USDT)
           </p>
         </div>
-        <MonthlyPerformance monthlyPnl={monthlyPnl} cashFlows={cashFlows} snapshots={snapshots} />
+        <MonthlyPerformance
+          monthlyPnl={monthlyPnl}
+          cashFlows={cashFlows}
+          snapshots={snapshots}
+          journalEntries={journalEntries}
+        />
       </div>
     </div>
   );
