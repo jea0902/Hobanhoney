@@ -8,6 +8,8 @@ import { getCashFlows } from "@/lib/cashFlows";
 import { getMonthlyPnl, getWinRateStats } from "@/lib/closedTrades";
 import { getUsdtKrwRate } from "@/lib/bithumb";
 import { displaySymbol } from "@/lib/symbol";
+import { getSupabase } from "@/lib/supabase";
+import Link from "next/link";
 
 export const dynamic = "force-dynamic";
 
@@ -26,19 +28,34 @@ function formatKrw(usd: number, rate: number) {
   return `${sign}${Math.round(usd * rate).toLocaleString("ko-KR")}원`;
 }
 
-// 운영자 계좌(잔액·월별 성과·열린 포지션 상세). 예전 /founder 페이지를 관리자 전용으로 옮긴 것 (2026-10-31).
+// 운영자 매매 대시보드(매매원칙·계좌·열린 포지션·잔액 추이·성과 분석). 예전 /founder 페이지를 관리자 전용으로 옮긴 것 (2026-10-31),
+// 이름을 "운영자 계좌"에서 바꾸고 순서를 재배치함 (2026-12, TODO 47 A3). 주소는 /admin/account 그대로.
 // 누구나 보는 운영자 기록(승률·종료 포지션)은 /traders/다크페페.
 export default async function AdminAccountPage() {
-  const [balance, positions, snapshots, cashFlows, winRateStats, monthlyPnl, krwRate] =
-    await Promise.all([
-      getOwnerBalance(),
-      getOwnerPositions(),
-      getBalanceSnapshots(),
-      getCashFlows(),
-      getWinRateStats(),
-      getMonthlyPnl(),
-      getUsdtKrwRate(),
-    ]);
+  const [
+    balance,
+    positions,
+    snapshots,
+    cashFlows,
+    winRateStats,
+    monthlyPnl,
+    krwRate,
+    principlesResult,
+  ] = await Promise.all([
+    getOwnerBalance(),
+    getOwnerPositions(),
+    getBalanceSnapshots(),
+    getCashFlows(),
+    getWinRateStats(),
+    getMonthlyPnl(),
+    getUsdtKrwRate(),
+    getSupabase()
+      .from("founder_notes")
+      .select("id, content")
+      .eq("kind", "principle")
+      .order("created_at"),
+  ]);
+  const principles = (principlesResult.data ?? []) as { id: string; content: string }[];
   // null(SL 여부를 알 수 없음)은 경고하지 않는다.
   const positionsWithoutStopLoss = (positions ?? []).filter(
     (position) => position.hasStopLoss === false,
@@ -47,7 +64,7 @@ export default async function AdminAccountPage() {
   return (
     <div className="mx-auto max-w-6xl">
       <AutoRefresh intervalMs={10000} />
-      <h1 className="mb-4 text-lg font-bold text-gray-900 dark:text-gray-100">운영자 계좌</h1>
+      <h1 className="glow-gold mb-4 text-lg font-bold text-brand-gold">운영자 매매 대시보드</h1>
 
       {positions === null && (
         // Bybit 조회가 실패하면 열린 포지션이 없는 것처럼 보이지 않게 따로 알린다.
@@ -68,6 +85,28 @@ export default async function AdminAccountPage() {
         </div>
       )}
 
+      <section className="panel mb-6 rounded-2xl p-4 sm:p-5">
+        <div className="mb-3 flex items-baseline justify-between gap-2">
+          <h2 className="glow-gold text-base font-bold text-brand-gold">매매원칙</h2>
+          <Link href="/admin/principles" className="text-xs text-gray-400 hover:text-gray-100">
+            편집 ›
+          </Link>
+        </div>
+        {principles.length === 0 ? (
+          <p className="text-sm text-gray-400">아직 등록된 매매원칙 없음.</p>
+        ) : (
+          <ol className="flex flex-col gap-1.5 text-sm text-gray-700 dark:text-gray-300">
+            {principles.map((principle, index) => (
+              <li key={principle.id} className="flex gap-2">
+                <span className="w-5 shrink-0 font-semibold text-gray-400">{index + 1}.</span>
+                <span>{principle.content}</span>
+              </li>
+            ))}
+          </ol>
+        )}
+      </section>
+
+      <h2 className="glow-gold mb-3 text-base font-bold text-brand-gold">운영자 계좌</h2>
       <div className="mb-6 grid grid-cols-2 gap-4 sm:grid-cols-4">
         <StatCard
           label="총자산"
@@ -121,22 +160,7 @@ export default async function AdminAccountPage() {
       </div>
 
       <div className="mb-6 flex flex-col gap-3">
-        <h2 className="text-sm font-bold text-gray-900 dark:text-gray-100">잔액 추이</h2>
-        <BalanceChart snapshots={snapshots} cashFlows={cashFlows} />
-      </div>
-
-      <div className="mb-6 flex flex-col gap-3">
-        <div>
-          <h2 className="text-sm font-bold text-gray-900 dark:text-gray-100">월별 성과</h2>
-          <p className="mt-1 text-xs text-gray-400">
-            실현손익 기준 · 시드 = 월초 자산 + 그 달 입금 (USDT)
-          </p>
-        </div>
-        <MonthlyPerformance monthlyPnl={monthlyPnl} cashFlows={cashFlows} snapshots={snapshots} />
-      </div>
-
-      <div className="mb-6 flex flex-col gap-3">
-        <h2 className="text-sm font-bold text-gray-900 dark:text-gray-100">실시간 포지션</h2>
+        <h2 className="glow-gold text-base font-bold text-brand-gold">실시간 포지션</h2>
         {!positions || positions.length === 0 ? (
           <p className="rounded-2xl border border-dashed border-gray-300 bg-white p-6 text-center text-sm text-gray-400 dark:border-gray-700 dark:bg-gray-900">
             지금 열린 포지션 없음
@@ -148,6 +172,21 @@ export default async function AdminAccountPage() {
             ))}
           </div>
         )}
+      </div>
+      <div className="mb-6 flex flex-col gap-3">
+        <h2 className="glow-gold text-base font-bold text-brand-gold">잔액 추이</h2>
+        <BalanceChart snapshots={snapshots} cashFlows={cashFlows} />
+      </div>
+
+      <h2 className="glow-gold mb-3 text-base font-bold text-brand-gold">성과 분석</h2>
+      <div className="mb-6 flex flex-col gap-3">
+        <div>
+          <h2 className="text-sm font-bold text-gray-900 dark:text-gray-100">월별 성과</h2>
+          <p className="mt-1 text-xs text-gray-400">
+            실현손익 기준 · 시드 = 월초 자산 + 그 달 입금 (USDT)
+          </p>
+        </div>
+        <MonthlyPerformance monthlyPnl={monthlyPnl} cashFlows={cashFlows} snapshots={snapshots} />
       </div>
     </div>
   );
@@ -167,7 +206,7 @@ function StatCard({
   footnote?: string;
 }) {
   return (
-    <div className="rounded-2xl panel p-4">
+    <div className="panel rounded-2xl p-4">
       <p className="text-xs text-gray-400">{label}</p>
       <p className={`mt-2 text-xl font-extrabold ${color ?? "text-gray-900 dark:text-gray-100"}`}>
         {value}
@@ -185,8 +224,8 @@ function PositionCard({ position, krwRate }: { position: OwnerPosition; krwRate:
 
   return (
     <div
-      className={`rounded-2xl border bg-white p-4 shadow-sm dark:bg-gray-900 ${
-        noStopLoss ? "border-2 border-red-500" : "border-gray-100 dark:border-gray-800"
+      className={`rounded-2xl p-4 ${
+        noStopLoss ? "border-2 border-red-500 bg-red-950/40" : "panel"
       }`}
     >
       <span className="text-base font-semibold text-gray-900 dark:text-gray-100 sm:text-lg">
