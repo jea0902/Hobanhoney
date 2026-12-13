@@ -1,5 +1,8 @@
 import { getJournalEntries, syncClosedTradesToJournal, syncTradeJournal } from "@/lib/tradeJournal";
 import { findDayStartEquity, getBalanceSnapshots } from "@/lib/balanceSnapshots";
+import { JOURNAL_EMOTIONS } from "@/lib/journalEmotions";
+import type { EmotionScore } from "@/lib/journalEmotions";
+import { getSupabase } from "@/lib/supabase";
 import { displaySymbol } from "@/lib/symbol";
 import { saveJournalReasons } from "./actions";
 
@@ -20,10 +23,82 @@ function formatKst(iso: string) {
   });
 }
 
+// 진입용·종료용 감정 칸과 사진 칸이 같은 모양이라 한 덩어리로 둔다.
+function EmotionAndImage({
+  prefix,
+  emotions,
+  imageUrl,
+}: {
+  prefix: "entry" | "exit";
+  emotions: EmotionScore[] | null;
+  imageUrl: string | null;
+}) {
+  return (
+    <div className="flex flex-col gap-3">
+      <div className="flex flex-col gap-1">
+        <span className="text-xs font-medium text-gray-500 dark:text-gray-400">
+          {prefix === "entry" ? "진입" : "종료"} 시 감정 (해당하는 것만 체크하고 강도 %)
+        </span>
+        <div className="grid grid-cols-1 gap-x-4 gap-y-1 sm:grid-cols-2">
+          {JOURNAL_EMOTIONS.map((name, index) => {
+            const saved = emotions?.find((emotion) => emotion.name === name);
+            return (
+              <label key={name} className="flex items-center gap-2 text-sm text-gray-300">
+                <input
+                  type="checkbox"
+                  name={`${prefix}_emo_${index}`}
+                  defaultChecked={Boolean(saved)}
+                  className="accent-[#36D9D0]"
+                />
+                <span className="flex-1">{name}</span>
+                <input
+                  type="number"
+                  name={`${prefix}_emo_pct_${index}`}
+                  defaultValue={saved?.percent ?? 50}
+                  min={0}
+                  max={100}
+                  className="w-16 rounded border border-gray-700 bg-gray-800 px-2 py-0.5 text-right text-xs text-gray-100 outline-none focus:border-brand-cyan"
+                />
+                <span className="text-xs text-gray-400">%</span>
+              </label>
+            );
+          })}
+        </div>
+      </div>
+      <div className="flex flex-col gap-1">
+        <span className="text-xs font-medium text-gray-500 dark:text-gray-400">
+          {prefix === "entry" ? "진입" : "종료"} 사진 (2MB 이하)
+        </span>
+        {imageUrl && (
+          <>
+            {/* eslint-disable-next-line @next/next/no-img-element -- Supabase Storage 공개 URL, 관리자만 보는 화면 */}
+            <img
+              src={imageUrl}
+              alt=""
+              className="max-h-64 self-start rounded-lg border border-gray-700"
+            />
+            <label className="flex items-center gap-2 text-xs text-gray-400">
+              <input type="checkbox" name={`${prefix}_image_remove`} className="accent-[#36D9D0]" />
+              사진 삭제
+            </label>
+          </>
+        )}
+        <input
+          type="file"
+          name={`${prefix}_image`}
+          accept="image/*"
+          className="text-xs text-gray-400"
+        />
+      </div>
+    </div>
+  );
+}
+
 export default async function JournalAdminPage() {
   // 페이지를 열 때마다 Bybit 열린 포지션과 맞춰서, 새로 진입한 포지션이 바로 항목으로 생긴다.
   await syncTradeJournal();
   await syncClosedTradesToJournal();
+  const storage = getSupabase().storage.from("founder_journal");
   const [entries, snapshots] = await Promise.all([getJournalEntries(), getBalanceSnapshots()]);
 
   return (
@@ -103,6 +178,13 @@ export default async function JournalAdminPage() {
                 className={INPUT_CLASS}
               />
             </label>
+            <EmotionAndImage
+              prefix="entry"
+              emotions={entry.entry_emotions}
+              imageUrl={
+                entry.entry_image ? storage.getPublicUrl(entry.entry_image).data.publicUrl : null
+              }
+            />
             <label className="flex flex-col gap-1">
               <span
                 className={`text-xs font-medium ${needsExitReason ? "text-red-500" : "text-gray-500 dark:text-gray-400"}`}
@@ -116,6 +198,14 @@ export default async function JournalAdminPage() {
                 className={INPUT_CLASS}
               />
             </label>
+
+            <EmotionAndImage
+              prefix="exit"
+              emotions={entry.exit_emotions}
+              imageUrl={
+                entry.exit_image ? storage.getPublicUrl(entry.exit_image).data.publicUrl : null
+              }
+            />
 
             <button
               type="submit"

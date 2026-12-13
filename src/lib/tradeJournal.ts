@@ -3,6 +3,7 @@ import { getOwnerPositions } from "@/lib/bybitPrivate";
 import { logEvent } from "@/lib/logger";
 import { groupIntoTrades } from "@/lib/closedTrades";
 import type { GroupedTrade } from "@/lib/closedTrades";
+import type { EmotionScore } from "@/lib/journalEmotions";
 import type { Direction } from "@/types/position";
 
 export interface JournalEntry {
@@ -16,6 +17,11 @@ export interface JournalEntry {
   closed_at: string | null;
   entry_reason: string | null;
   exit_reason: string | null;
+  entry_emotions: EmotionScore[] | null;
+  exit_emotions: EmotionScore[] | null;
+  // Storage 버킷 founder_journal 안의 파일 경로
+  entry_image: string | null;
+  exit_image: string | null;
   // 종료된 포지션의 실현손익(USDT). 청산 기록(closed_trades)과 맞춰지기 전에는 null.
   realized_pnl: number | null;
 }
@@ -143,7 +149,7 @@ export async function getJournalEntries(): Promise<JournalEntry[]> {
   const { data } = await getSupabase()
     .from("trade_journal")
     .select(
-      "id, symbol, direction, position_value, margin, opened_at, closed_at, entry_reason, exit_reason, realized_pnl",
+      "id, symbol, direction, position_value, margin, opened_at, closed_at, entry_reason, exit_reason, realized_pnl, entry_emotions, exit_emotions, entry_image, exit_image",
     )
     .order("opened_at", { ascending: false });
   return ((data ?? []) as JournalEntry[]).map((row) => ({

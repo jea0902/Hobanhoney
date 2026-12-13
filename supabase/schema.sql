@@ -390,3 +390,9 @@ alter table trade_journal add column if not exists realized_pnl numeric;
 
 -- 매매일지 진입 비중(증거금 ÷ 그날 총자산)용 증거금 (TODO 47 B2)
 alter table trade_journal add column if not exists margin numeric;
+
+-- 매매일지 감정(이름+강도 %)과 사진(Storage 버킷 founder_journal 안의 경로) (TODO 47 B3)
+alter table trade_journal add column if not exists entry_emotions jsonb;
+alter table trade_journal add column if not exists exit_emotions jsonb;
+alter table trade_journal add column if not exists entry_image text;
+alter table trade_journal add column if not exists exit_image text;
