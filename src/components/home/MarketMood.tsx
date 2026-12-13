@@ -2,6 +2,45 @@ import { getYahooQuote } from "@/lib/yahooFinance";
 import { getCryptoFearGreed } from "@/lib/alternativeMe";
 import { getBtcDominance } from "@/lib/coingecko";
 
+// 공포(왼쪽, 파랑)에서 탐욕(오른쪽, 빨강)까지 5구간 반원 게이지. 바늘이 0~100 값을 가리킨다.
+const GAUGE_COLORS = ["#3B82F6", "#36D9D0", "#D9B66F", "#F59E0B", "#EF4444"];
+
+function gaugePoint(ratio: number, radius: number) {
+  const angle = Math.PI * (1 - ratio);
+  return { x: 30 + radius * Math.cos(angle), y: 30 - radius * Math.sin(angle) };
+}
+
+function FearGreedGauge({ value }: { value: number }) {
+  const needle = gaugePoint(value / 100, 18);
+  return (
+    <svg viewBox="0 0 60 36" className="h-8 w-14 shrink-0" aria-hidden="true">
+      {GAUGE_COLORS.map((color, index) => {
+        const from = gaugePoint(index / GAUGE_COLORS.length, 24);
+        const to = gaugePoint((index + 1) / GAUGE_COLORS.length, 24);
+        return (
+          <path
+            key={color}
+            d={`M ${from.x} ${from.y} A 24 24 0 0 1 ${to.x} ${to.y}`}
+            stroke={color}
+            strokeWidth="5"
+            fill="none"
+          />
+        );
+      })}
+      <line
+        x1="30"
+        y1="30"
+        x2={needle.x}
+        y2={needle.y}
+        stroke="#F1F5FC"
+        strokeWidth="2"
+        strokeLinecap="round"
+      />
+      <circle cx="30" cy="30" r="3" fill="#F1F5FC" />
+    </svg>
+  );
+}
+
 // 홈에서는 매일 바뀌는 시장 분위기 지표 세 개만 한 줄로 보여준다. 나머지 경제 지표는 이벤트 메뉴에 있다.
 export default async function MarketMood() {
   const [vix, fearGreed, dominance] = await Promise.all([
@@ -24,9 +63,12 @@ export default async function MarketMood() {
           </span>
         )}
         {fearGreed && (
-          <span className="text-gray-700 dark:text-gray-300">
-            <span className="text-gray-400">코인 공포탐욕</span> {fearGreed.value} ·{" "}
-            {fearGreed.classification}
+          <span className="flex items-center gap-2 text-gray-700 dark:text-gray-300">
+            <FearGreedGauge value={fearGreed.value} />
+            <span>
+              <span className="text-gray-400">코인 공포탐욕</span> {fearGreed.value} ·{" "}
+              {fearGreed.classification}
+            </span>
           </span>
         )}
         {dominance !== null && (

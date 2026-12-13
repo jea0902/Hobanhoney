@@ -74,3 +74,39 @@ body::before {
     transform: translateY(8px);
   }
 }
+
+/* 배경 파티클: 시안·골드 점 10개짜리 600px 타일을 화면 전체에 깔고 위로 아주 천천히 흘려 보낸다.
+   타일 높이(600px)만큼 이동하면 처음과 똑같아져서 끊김 없이 반복되고, transform만 쓰므로 비용이 작다.
+   패널(반투명+블러) 뒤에 깔려 있어 데이터 글자를 가리지 않는다. 모션 감소 설정이면 멈춘 점만 남긴다. */
+body::after {
+  content: "";
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: calc(100% + 600px);
+  z-index: -1;
+  pointer-events: none;
+  background-size: 600px 600px;
+  background-image:
+    radial-gradient(circle at 60px 90px, rgba(54, 217, 208, 0.55) 0, rgba(54, 217, 208, 0.55) 1.5px, transparent 2.5px),
+    radial-gradient(circle at 210px 320px, rgba(217, 182, 111, 0.5) 0, rgba(217, 182, 111, 0.5) 1.5px, transparent 2.5px),
+    radial-gradient(circle at 380px 140px, rgba(54, 217, 208, 0.4) 0, rgba(54, 217, 208, 0.4) 1px, transparent 2px),
+    radial-gradient(circle at 520px 470px, rgba(54, 217, 208, 0.55) 0, rgba(54, 217, 208, 0.55) 1.5px, transparent 2.5px),
+    radial-gradient(circle at 130px 520px, rgba(217, 182, 111, 0.4) 0, rgba(217, 182, 111, 0.4) 1px, transparent 2px),
+    radial-gradient(circle at 440px 40px, rgba(217, 182, 111, 0.5) 0, rgba(217, 182, 111, 0.5) 1.5px, transparent 2.5px),
+    radial-gradient(circle at 300px 430px, rgba(54, 217, 208, 0.4) 0, rgba(54, 217, 208, 0.4) 1px, transparent 2px),
+    radial-gradient(circle at 570px 250px, rgba(217, 182, 111, 0.4) 0, rgba(217, 182, 111, 0.4) 1px, transparent 2px),
+    radial-gradient(circle at 20px 330px, rgba(54, 217, 208, 0.4) 0, rgba(54, 217, 208, 0.4) 1px, transparent 2px),
+    radial-gradient(circle at 270px 210px, rgba(54, 217, 208, 0.5) 0, rgba(54, 217, 208, 0.5) 1.5px, transparent 2.5px);
+}
+@media (prefers-reduced-motion: no-preference) {
+  body::after {
+    animation: particle-drift 90s linear infinite;
+  }
+}
+@keyframes particle-drift {
+  to {
+    transform: translateY(-600px);
+  }
+}
