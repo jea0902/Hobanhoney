@@ -86,13 +86,13 @@ function groupIntoTrades(rows: ClosedTradeRow[]): GroupedTrade[] {
 
 type TradeResult = "win" | "draw" | "loss";
 
-// 포지션 손익 ÷ 그 포지션 증거금이 -3% 이상 +3% 이하면 무승부.
+// 포지션 손익 ÷ 그 포지션 증거금이 -0.5% 이상 +0.5% 이하면 무승부.
 function getTradeResult(trade: GroupedTrade): TradeResult {
   // 증거금 정보가 없는 행(진입 금액·레버리지 저장 전 기록)은 비율을 낼 수 없어서 손익 부호로만 가른다.
   if (trade.margin <= 0) return trade.pnl > 0 ? "win" : "loss";
   const returnPercent = (trade.pnl / trade.margin) * 100;
-  if (returnPercent > 3) return "win";
-  if (returnPercent < -3) return "loss";
+  if (returnPercent > 0.5) return "win";
+  if (returnPercent < -0.5) return "loss";
   return "draw";
 }
 
