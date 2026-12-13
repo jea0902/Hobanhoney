@@ -1,6 +1,7 @@
 import AutoRefresh from "@/components/AutoRefresh";
 import BalanceChart from "@/components/founder/BalanceChart";
 import MonthlyPerformance from "@/components/founder/MonthlyPerformance";
+import RecentVsAllChart from "@/components/founder/RecentVsAllChart";
 import { getOwnerBalance, getOwnerPositions } from "@/lib/bybitPrivate";
 import type { OwnerPosition } from "@/lib/bybitPrivate";
 import { getBalanceSnapshots } from "@/lib/balanceSnapshots";
@@ -205,6 +206,9 @@ export default async function AdminAccountPage() {
         />
       </div>
       <TargetPanel summary={performance.all} />
+      <div className="mb-6">
+        <RecentVsAllChart recent={performance.recent} all={performance.all} />
+      </div>
 
       <div className="mb-6 flex flex-col gap-3">
         <div>
