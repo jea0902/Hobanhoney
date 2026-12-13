@@ -11,7 +11,8 @@ import type { PerformanceSummary } from "@/lib/closedTrades";
 import { getUsdtKrwRate } from "@/lib/bithumb";
 import { displaySymbol } from "@/lib/symbol";
 import { getSupabase } from "@/lib/supabase";
-import Link from "next/link";
+import NoteSection from "./NoteSection";
+import type { NoteRow } from "./NoteSection";
 
 export const dynamic = "force-dynamic";
 
@@ -43,7 +44,7 @@ export default async function AdminAccountPage() {
     monthlyPnl,
     performance,
     krwRate,
-    principlesResult,
+    notesResult,
   ] = await Promise.all([
     getOwnerBalance(),
     getOwnerPositions(),
@@ -53,13 +54,9 @@ export default async function AdminAccountPage() {
     getMonthlyPnl(),
     getPerformanceStats(),
     getUsdtKrwRate(),
-    getSupabase()
-      .from("founder_notes")
-      .select("id, content")
-      .eq("kind", "principle")
-      .order("created_at"),
+    getSupabase().from("founder_notes").select("id, kind, content").order("created_at"),
   ]);
-  const principles = (principlesResult.data ?? []) as { id: string; content: string }[];
+  const notes = (notesResult.data ?? []) as NoteRow[];
   // null(SL 여부를 알 수 없음)은 경고하지 않는다.
   const positionsWithoutStopLoss = (positions ?? []).filter(
     (position) => position.hasStopLoss === false,
@@ -89,26 +86,17 @@ export default async function AdminAccountPage() {
         </div>
       )}
 
-      <section className="panel mb-6 rounded-2xl p-4 sm:p-5">
-        <div className="mb-3 flex items-baseline justify-between gap-2">
-          <h2 className="glow-gold text-base font-bold text-brand-gold">매매원칙</h2>
-          <Link href="/admin/principles" className="text-xs text-gray-400 hover:text-gray-100">
-            편집 ›
-          </Link>
-        </div>
-        {principles.length === 0 ? (
-          <p className="text-sm text-gray-400">아직 등록된 매매원칙 없음.</p>
-        ) : (
-          <ol className="flex flex-col gap-1.5 text-sm text-gray-700 dark:text-gray-300">
-            {principles.map((principle, index) => (
-              <li key={principle.id} className="flex gap-2">
-                <span className="w-5 shrink-0 font-semibold text-gray-400">{index + 1}.</span>
-                <span>{principle.content}</span>
-              </li>
-            ))}
-          </ol>
-        )}
-      </section>
+      <NoteSection
+        kind="principle"
+        title="매매원칙"
+        subtitle="리스크 관리는 의지가 아니라 구조적으로 설계"
+        notes={notes.filter((note) => note.kind === "principle")}
+      />
+      <NoteSection
+        kind="strategy"
+        title="전략"
+        notes={notes.filter((note) => note.kind === "strategy")}
+      />
 
       <h2 className="glow-gold mb-3 text-base font-bold text-brand-gold">운영자 계좌</h2>
       <div className="mb-6 grid grid-cols-2 gap-4 sm:grid-cols-3">
