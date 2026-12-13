@@ -112,7 +112,7 @@ export default function WonyottiTradingRecordGuide() {
         </thead>
         <tbody>
           {record.holdBuckets.map((b) => (
-            <tr key={b.label} className="border-b border-gray-100 dark:border-gray-800">
+            <tr key={b.label} className="border-b border-brand-cyan/20">
               <td className="py-2">{b.label}</td>
               <td className="py-2 text-right">{b.count.toLocaleString()}</td>
               <td className="py-2 text-right">+{btc(b.pnl, 0)}</td>

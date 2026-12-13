@@ -13,8 +13,8 @@ interface Tile {
 }
 
 const LEVEL_CLASSES = {
-  up: ["bg-gray-100 dark:bg-gray-900", "bg-red-500/10", "bg-red-500/20", "bg-red-500/35"],
-  down: ["bg-gray-100 dark:bg-gray-900", "bg-blue-500/10", "bg-blue-500/20", "bg-blue-500/35"],
+  up: ["bg-gray-900", "bg-red-500/10", "bg-red-500/20", "bg-red-500/35"],
+  down: ["bg-gray-900", "bg-blue-500/10", "bg-blue-500/20", "bg-blue-500/35"],
 };
 
 // 등락 폭이 클수록 진하게. 글을 읽지 않아도 오늘 어느 쪽으로 쏠렸는지 색으로 보이게 한다.
@@ -133,10 +133,10 @@ export default async function MarketOverview() {
   // 아래 줄은 칸이 8개라 폭이 1400px 이상일 때만 한 줄로 놓고, 그보다 좁으면 위아래로 쌓는다.
   return (
     <section className="flex flex-col gap-2 px-6 pt-6">
-      <div className="rounded-2xl border border-amber-500/40 bg-amber-500/5 p-2">
+      <div className="rounded-2xl border border-brand-gold/40 bg-brand-gold/5 p-2">
         <TileGrid tiles={stocks} mode="wide" />
       </div>
-      <div className="flex flex-col divide-y divide-gray-700/70 overflow-hidden rounded-2xl border border-gray-700/70 min-[1400px]:flex-row min-[1400px]:divide-x min-[1400px]:divide-y-0">
+      <div className="flex flex-col divide-y divide-brand-cyan/15 overflow-hidden rounded-2xl border border-brand-cyan/15 min-[1400px]:flex-row min-[1400px]:divide-x min-[1400px]:divide-y-0">
         <Section
           tone="safe"
           grow="min-[1400px]:flex-[4_1_0%]"
@@ -214,7 +214,7 @@ function TileBox({ tile }: { tile: Tile }) {
   const color = tile.change >= 0 ? "text-red-500" : "text-blue-500";
 
   return (
-    <div title={tile.hint} className={`rounded-lg px-2.5 py-2 ${tileColor(tile.change)}`}>
+    <div title={tile.hint} className={`rounded-lg border border-brand-cyan/10 px-2.5 py-2 ${tileColor(tile.change)}`}>
       <div className="flex items-center justify-between gap-1">
         <p className="truncate text-[11px] font-semibold text-gray-700 dark:text-gray-300">
           {tile.label}

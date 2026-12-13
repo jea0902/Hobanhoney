@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 
 const NAV_ITEMS = [
   { href: "/admin", label: "유튜버 포지션" },
@@ -12,6 +13,12 @@ const NAV_ITEMS = [
   { href: "/admin/logs", label: "로그" },
 ];
 
+// 새로 추가·수정 화면(/admin/new, /admin/[id])은 목록에 없으므로 "유튜버 포지션"에 속하는 것으로 본다.
+function isActive(pathname: string, href: string) {
+  if (href !== "/admin") return pathname.startsWith(href);
+  return !NAV_ITEMS.some((item) => item.href !== "/admin" && pathname.startsWith(item.href));
+}
+
 function SidebarContent({
   logoutAction,
   onNavigate,
@@ -19,6 +26,7 @@ function SidebarContent({
   logoutAction: () => void | Promise<void>;
   onNavigate?: () => void;
 }) {
+  const pathname = usePathname();
   return (
     <>
       <div className="flex items-center justify-between gap-2 px-2 py-2">
@@ -35,7 +43,11 @@ function SidebarContent({
             key={item.href}
             href={item.href}
             onClick={onNavigate}
-            className="rounded-lg px-3 py-2 text-sm font-medium text-gray-600 hover:bg-gray-50 hover:text-gray-900 dark:text-gray-300 dark:hover:bg-gray-800 dark:hover:text-gray-100"
+            className={`rounded-lg px-3 py-2 text-sm ${
+              isActive(pathname, item.href)
+                ? "bg-brand-cyan/10 font-bold text-brand-cyan shadow-[inset_0_0_0_1px_rgba(54,217,208,0.35)]"
+                : "font-medium text-gray-400 hover:bg-brand-cyan/5 hover:text-gray-100"
+            }`}
           >
             {item.label}
           </Link>
@@ -64,7 +76,7 @@ export default function AdminSidebar({
   return (
     <>
       {/* 데스크탑: 항상 고정 표시 */}
-      <aside className="hidden w-56 shrink-0 flex-col border-r border-gray-200 bg-white p-4 dark:border-gray-800 dark:bg-gray-900 sm:flex">
+      <aside className="hidden w-56 shrink-0 flex-col border-r border-brand-cyan/15 bg-gradient-to-b from-gray-900 to-gray-950 p-4 sm:flex">
         <SidebarContent logoutAction={logoutAction} />
       </aside>
 

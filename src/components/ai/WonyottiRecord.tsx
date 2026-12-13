@@ -18,7 +18,7 @@ function pnlColor(n: number) {
 }
 
 const card =
-  "rounded-2xl border border-gray-100 bg-white p-5 shadow-sm dark:border-gray-800 dark:bg-gray-900";
+  "rounded-2xl panel p-5";
 const th = "px-4 py-3 font-medium";
 const td = "whitespace-nowrap px-4 py-2.5";
 
@@ -94,7 +94,7 @@ export default function WonyottiRecord() {
         ].map(([label, value]) => (
           <div
             key={label}
-            className="rounded-2xl border border-gray-100 bg-white p-4 shadow-sm dark:border-gray-800 dark:bg-gray-900"
+            className="rounded-2xl panel p-4"
           >
             <p className="text-xs text-gray-400">{label}</p>
             <p className="mt-1 text-lg font-extrabold text-gray-900 dark:text-gray-100">{value}</p>
@@ -105,7 +105,7 @@ export default function WonyottiRecord() {
       <WonyottiBalanceChart monthly={record.monthly} />
 
       <div className="grid gap-4 lg:grid-cols-2">
-        <div className="overflow-x-auto rounded-2xl border border-gray-100 bg-white shadow-sm dark:border-gray-800 dark:bg-gray-900">
+        <div className="overflow-x-auto rounded-2xl panel">
           <table className="w-full border-collapse text-sm">
             <thead>
               <tr className="border-b border-gray-100 text-gray-400 dark:border-gray-800">
@@ -118,7 +118,7 @@ export default function WonyottiRecord() {
               {record.yearly.map((row) => (
                 <tr
                   key={row.year}
-                  className="border-b border-gray-50 last:border-0 dark:border-gray-800"
+                  className="border-b border-brand-cyan/10 last:border-0 hover:bg-brand-cyan/5"
                 >
                   <td className={`${td} font-semibold text-gray-900 dark:text-gray-100`}>
                     {row.year}
@@ -135,7 +135,7 @@ export default function WonyottiRecord() {
           </table>
         </div>
 
-        <div className="overflow-x-auto rounded-2xl border border-gray-100 bg-white shadow-sm dark:border-gray-800 dark:bg-gray-900">
+        <div className="overflow-x-auto rounded-2xl panel">
           <table className="w-full border-collapse text-sm">
             <thead>
               <tr className="border-b border-gray-100 text-gray-400 dark:border-gray-800">
@@ -147,7 +147,7 @@ export default function WonyottiRecord() {
               {record.bySymbol.map((row) => (
                 <tr
                   key={row.symbol}
-                  className="border-b border-gray-50 last:border-0 dark:border-gray-800"
+                  className="border-b border-brand-cyan/10 last:border-0 hover:bg-brand-cyan/5"
                 >
                   <td className={`${td} font-semibold text-gray-900 dark:text-gray-100`}>
                     {row.symbol}
@@ -179,7 +179,7 @@ export default function WonyottiRecord() {
         </dl>
       </div>
 
-      <div className="overflow-x-auto rounded-2xl border border-gray-100 bg-white shadow-sm dark:border-gray-800 dark:bg-gray-900">
+      <div className="overflow-x-auto rounded-2xl panel">
         <p className="px-4 pt-4 text-sm font-bold text-gray-900 dark:text-gray-100">
           보유 시간별 성과 — 초단타는 횟수만 많고, 돈은 몇 시간~며칠 들고 간 큰 포지션에서 남
         </p>
@@ -197,7 +197,7 @@ export default function WonyottiRecord() {
             {record.holdBuckets.map((row) => (
               <tr
                 key={row.label}
-                className="border-b border-gray-50 last:border-0 dark:border-gray-800"
+                className="border-b border-brand-cyan/10 last:border-0 hover:bg-brand-cyan/5"
               >
                 <td className={`${td} font-semibold text-gray-900 dark:text-gray-100`}>
                   {row.label}
@@ -230,7 +230,7 @@ export default function WonyottiRecord() {
 
 function TradeTable({ title, trades }: { title: string; trades: typeof record.bestTrades }) {
   return (
-    <div className="overflow-x-auto rounded-2xl border border-gray-100 bg-white shadow-sm dark:border-gray-800 dark:bg-gray-900">
+    <div className="overflow-x-auto rounded-2xl panel">
       <p className="px-4 pt-4 text-sm font-bold text-gray-900 dark:text-gray-100">{title}</p>
       <table className="mt-2 w-full border-collapse text-sm">
         <thead>
@@ -246,7 +246,7 @@ function TradeTable({ title, trades }: { title: string; trades: typeof record.be
           {trades.map((trade) => (
             <tr
               key={trade.date + trade.pnl}
-              className="border-b border-gray-50 last:border-0 dark:border-gray-800"
+              className="border-b border-brand-cyan/10 last:border-0 hover:bg-brand-cyan/5"
             >
               <td className={`${td} text-gray-500 dark:text-gray-400`}>{trade.date}</td>
               <td

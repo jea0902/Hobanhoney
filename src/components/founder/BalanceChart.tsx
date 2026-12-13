@@ -142,7 +142,7 @@ export default function BalanceChart({
   const dotStrokeColor = isDark ? "#111827" : "#FFFFFF";
 
   return (
-    <div className="rounded-2xl border border-gray-100 bg-white p-4 shadow-sm dark:border-gray-800 dark:bg-gray-900">
+    <div className="rounded-2xl panel p-4">
       <div ref={chartWrapperRef} className="relative h-64">
         <ResponsiveContainer width="100%" height="100%">
           <LineChart data={data}>

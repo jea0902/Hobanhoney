@@ -32,7 +32,7 @@ export default function AiMonthlyPerformance({
   if (!row) return null;
 
   return (
-    <div className="rounded-2xl border border-gray-100 bg-white p-4 shadow-sm dark:border-gray-800 dark:bg-gray-900">
+    <div className="rounded-2xl panel p-4">
       <div className="flex items-center justify-between gap-3">
         <select
           value={selectedMonth}

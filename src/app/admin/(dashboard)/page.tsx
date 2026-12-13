@@ -60,7 +60,7 @@ export default async function AdminPage() {
       <div className="flex gap-2">
         <Link
           href="/admin/new?type=actual"
-          className="flex-1 rounded-lg bg-[#3182F6] px-4 py-2 text-center text-sm font-semibold text-white"
+          className="flex-1 rounded-lg bg-brand-cyan px-4 py-2 text-center text-sm font-semibold text-gray-950 hover:brightness-110"
         >
           + 실제 포지션 추가
         </Link>
@@ -81,7 +81,7 @@ export default async function AdminPage() {
       {openPositions.length > 0 && (
         <div className="flex flex-col gap-3">
           <h2 className="text-sm font-bold text-gray-900 dark:text-gray-100">진행 중</h2>
-          <div className="overflow-x-auto rounded-2xl border border-gray-100 bg-white shadow-sm dark:border-gray-800 dark:bg-gray-900">
+          <div className="overflow-x-auto rounded-2xl panel">
             <table className="w-full min-w-[320px] border-collapse sm:min-w-[560px]">
               <thead>
                 <tr className="border-b border-gray-100 text-left text-xs font-medium text-gray-400 dark:border-gray-800 dark:text-gray-500">
@@ -135,7 +135,7 @@ export default async function AdminPage() {
               <h3 className="text-xs font-semibold text-gray-500 dark:text-gray-400">
                 {traderName}
               </h3>
-              <div className="overflow-x-auto rounded-2xl border border-gray-100 bg-white shadow-sm dark:border-gray-800 dark:bg-gray-900">
+              <div className="overflow-x-auto rounded-2xl panel">
                 <table className="w-full min-w-[300px] border-collapse sm:min-w-[480px]">
                   <tbody>
                     {rows.map((position) => (
@@ -174,7 +174,7 @@ export default async function AdminPage() {
 
 function StatCard({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-2xl border border-gray-100 bg-white p-4 shadow-sm dark:border-gray-800 dark:bg-gray-900">
+    <div className="rounded-2xl panel p-4">
       <p className="text-xs text-gray-400">{label}</p>
       <p className="mt-2 text-xl font-extrabold text-gray-900 dark:text-gray-100">{value}</p>
     </div>

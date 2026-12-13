@@ -29,7 +29,7 @@ export default function StatementForm({
             name="trader_name"
             placeholder="전인구경제연구소"
             required
-            className="rounded-lg border border-gray-200 px-3 py-2 text-sm text-gray-900 outline-none focus:border-gray-400 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100 dark:focus:border-gray-500"
+            className="rounded-lg border border-gray-200 px-3 py-2 text-sm text-gray-900 outline-none focus:border-brand-cyan dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100 dark:focus:border-brand-cyan"
           />
         </label>
       )}
@@ -42,7 +42,7 @@ export default function StatementForm({
           required
           rows={3}
           defaultValue={defaultValues?.quote ?? ""}
-          className="resize-none rounded-lg border border-gray-200 px-3 py-2 text-sm text-gray-900 outline-none focus:border-gray-400 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100 dark:focus:border-gray-500"
+          className="resize-none rounded-lg border border-gray-200 px-3 py-2 text-sm text-gray-900 outline-none focus:border-brand-cyan dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100 dark:focus:border-brand-cyan"
         />
       </label>
 
@@ -51,7 +51,7 @@ export default function StatementForm({
         <select
           name="direction"
           defaultValue={defaultValues?.direction ?? "Long"}
-          className="rounded-lg border border-gray-200 px-3 py-2 text-sm text-gray-900 outline-none focus:border-gray-400 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100 dark:focus:border-gray-500"
+          className="rounded-lg border border-gray-200 px-3 py-2 text-sm text-gray-900 outline-none focus:border-brand-cyan dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100 dark:focus:border-brand-cyan"
         >
           <option value="Long">상승 (Long)</option>
           <option value="Short">하락 (Short)</option>
@@ -67,7 +67,7 @@ export default function StatementForm({
           name="trader_image"
           placeholder="https://..."
           defaultValue={defaultValues?.trader_image ?? ""}
-          className="rounded-lg border border-gray-200 px-3 py-2 text-sm text-gray-900 outline-none focus:border-gray-400 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100 dark:focus:border-gray-500"
+          className="rounded-lg border border-gray-200 px-3 py-2 text-sm text-gray-900 outline-none focus:border-brand-cyan dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100 dark:focus:border-brand-cyan"
         />
       </label>
 
@@ -77,7 +77,7 @@ export default function StatementForm({
           <select
             name="result"
             defaultValue={defaultValues?.result ?? ""}
-            className="rounded-lg border border-gray-200 px-3 py-2 text-sm text-gray-900 outline-none focus:border-gray-400 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100 dark:focus:border-gray-500"
+            className="rounded-lg border border-gray-200 px-3 py-2 text-sm text-gray-900 outline-none focus:border-brand-cyan dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100 dark:focus:border-brand-cyan"
           >
             <option value="">미기록</option>
             <option value="win">승리</option>
@@ -95,14 +95,14 @@ export default function StatementForm({
             rows={2}
             placeholder="예: 발언 후 3일간 코스피 -3.2%, 예측 적중"
             defaultValue={defaultValues?.result_note ?? ""}
-            className="resize-none rounded-lg border border-gray-200 px-3 py-2 text-sm text-gray-900 outline-none focus:border-gray-400 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100 dark:focus:border-gray-500"
+            className="resize-none rounded-lg border border-gray-200 px-3 py-2 text-sm text-gray-900 outline-none focus:border-brand-cyan dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100 dark:focus:border-brand-cyan"
           />
         </label>
       </div>
 
       <button
         type="submit"
-        className="rounded-lg bg-[#3182F6] px-4 py-2 text-sm font-semibold text-white"
+        className="rounded-lg bg-brand-cyan px-4 py-2 text-sm font-semibold text-gray-950 hover:brightness-110"
       >
         {submitLabel}
       </button>

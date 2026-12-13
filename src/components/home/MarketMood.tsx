@@ -12,7 +12,7 @@ export default async function MarketMood() {
 
   return (
     <section className="px-6 pt-2">
-      <div className="flex flex-wrap items-center gap-x-5 gap-y-1 rounded-2xl border border-gray-200 px-4 py-2 text-xs dark:border-gray-800">
+      <div className="flex flex-wrap items-center gap-x-5 gap-y-1 panel rounded-2xl px-4 py-2 text-xs">
         <span className="font-bold text-gray-900 dark:text-gray-100">시장 분위기</span>
         {vix && (
           <span className="text-gray-700 dark:text-gray-300" title="높을수록 주식 시장 불안">

@@ -17,7 +17,7 @@ export default function RankersPage() {
 
       <section className="px-6 py-10">
         <div className="mx-auto max-w-6xl">
-          <h1 className="mb-1 text-lg font-bold text-gray-900 dark:text-gray-100">
+          <h1 className="mb-1 text-lg font-bold text-brand-gold">
             실시간 랭커 포지션
           </h1>
           <p className="mb-4 text-sm text-gray-400">

@@ -3,7 +3,7 @@ export default function AiName({ name, className = "" }: { name: string; classNa
   const rest = name.replace(/^AI\s*/, "");
   return (
     <span className={`font-black tracking-tight text-gray-900 dark:text-gray-100 ${className}`}>
-      <span className="text-indigo-500">AI</span> {rest}
+      <span className="text-brand-cyan">AI</span> {rest}
     </span>
   );
 }

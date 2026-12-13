@@ -110,11 +110,11 @@ export default async function PositionGrid() {
       </div>
 
       {/* 데스크탑: 테이블형 */}
-      <div className="hidden rounded-2xl border border-gray-100 bg-white shadow-sm dark:border-gray-800 dark:bg-gray-900 sm:block">
+      <div className="hidden rounded-2xl panel sm:block">
         <HorizontalScrollArrows>
           <table className="w-full min-w-[720px] border-collapse">
             <thead>
-              <tr className="border-b border-gray-100 dark:border-gray-800">
+              <tr className="border-b border-brand-cyan/20">
                 {TABLE_HEADERS.map((header, index) => (
                   <th
                     key={header}
@@ -152,7 +152,7 @@ function ConsensusBar({ longCount, shortCount }: { longCount: number; shortCount
     longCount === shortCount ? "반반이라 판단 보류" : longCount > shortCount ? "숏?" : "롱?";
 
   return (
-    <div className="mb-4 rounded-2xl border border-gray-100 bg-white p-4 shadow-sm dark:border-gray-800 dark:bg-gray-900">
+    <div className="mb-4 rounded-2xl panel p-4">
       <div className="flex items-baseline justify-between gap-2">
         <p className="text-sm font-bold text-gray-900 dark:text-gray-100">인간지표 컨센서스</p>
         <p className="text-xs text-gray-400">반대로 가면 {reverse}</p>
@@ -253,7 +253,7 @@ function TraderCard({
   const row = trader.openRow;
 
   return (
-    <div className="rounded-2xl border border-gray-100 bg-white p-4 shadow-sm dark:border-gray-800 dark:bg-gray-900">
+    <div className="rounded-2xl panel p-4">
       <div className="flex items-center justify-between">
         <TraderName trader={trader} />
         <div className="text-right">
@@ -342,7 +342,7 @@ function TraderRow({
 
   if (!row) {
     return (
-      <tr className="border-b border-gray-50 last:border-0 dark:border-gray-800">
+      <tr className="border-b border-brand-cyan/10 last:border-0 hover:bg-brand-cyan/5">
         <TraderCell trader={trader} />
         <td colSpan={7} className="px-4 py-3 text-base text-gray-400 dark:text-gray-500">
           포지션 없음
@@ -356,7 +356,7 @@ function TraderRow({
   if (row.type === "statement") {
     const isLong = row.direction === "Long";
     return (
-      <tr className="border-b border-gray-50 last:border-0 dark:border-gray-800">
+      <tr className="border-b border-brand-cyan/10 last:border-0 hover:bg-brand-cyan/5">
         <TraderCell trader={trader} />
         <td colSpan={7} className="px-4 py-3 text-base text-gray-700 dark:text-gray-300">
           <span className="line-clamp-1">“{row.quote}”</span>{" "}
@@ -377,7 +377,7 @@ function TraderRow({
     returnRate === null ? "text-gray-400" : returnRate >= 0 ? "text-red-500" : "text-blue-500";
 
   return (
-    <tr className="border-b border-gray-50 last:border-0 dark:border-gray-800">
+    <tr className="border-b border-brand-cyan/10 last:border-0 hover:bg-brand-cyan/5">
       <TraderCell trader={trader} />
       <td className="whitespace-nowrap px-4 py-3 text-base text-gray-700 dark:text-gray-300">
         {displaySymbol(row.symbol!)}

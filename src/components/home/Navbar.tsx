@@ -33,14 +33,14 @@ export default function Navbar({ active }: { active?: (typeof TABS)[number]["key
         <Logo />
       </header>
 
-      <nav className="fixed inset-x-0 bottom-0 z-20 flex h-14 border-t border-gray-200 bg-white dark:border-gray-800 dark:bg-gray-950 lg:hidden">
+      <nav className="fixed inset-x-0 bottom-0 z-20 flex h-14 border-t border-brand-cyan/15 bg-gray-950 lg:hidden">
         {TABS.map((tab) => (
           <Link
             key={tab.key}
             href={tab.href}
             className={`flex flex-1 items-center justify-center whitespace-nowrap text-xs ${
               active === tab.key
-                ? "font-bold text-gray-900 dark:text-gray-100"
+                ? "font-bold text-brand-cyan"
                 : "font-medium text-gray-500 dark:text-gray-400"
             }`}
           >
@@ -49,7 +49,7 @@ export default function Navbar({ active }: { active?: (typeof TABS)[number]["key
         ))}
       </nav>
 
-      <aside className="fixed inset-y-0 left-0 z-20 hidden w-56 flex-col border-r border-gray-200 bg-white dark:border-gray-800 dark:bg-gray-950 lg:flex">
+      <aside className="fixed inset-y-0 left-0 z-20 hidden w-56 flex-col border-r border-brand-cyan/15 bg-gradient-to-b from-gray-900 to-gray-950 lg:flex">
         <div className="flex h-14 items-center px-5">
           <Logo />
         </div>
@@ -60,8 +60,8 @@ export default function Navbar({ active }: { active?: (typeof TABS)[number]["key
               href={tab.href}
               className={`rounded-lg px-3 py-2.5 text-base ${
                 active === tab.key
-                  ? "bg-gray-100 font-bold text-gray-900 dark:bg-gray-800 dark:text-gray-100"
-                  : "font-medium text-gray-500 hover:bg-gray-50 hover:text-gray-900 dark:text-gray-400 dark:hover:bg-gray-900 dark:hover:text-gray-100"
+                  ? "bg-brand-cyan/10 font-bold text-brand-cyan shadow-[inset_0_0_0_1px_rgba(54,217,208,0.35)]"
+                  : "font-medium text-gray-400 hover:bg-brand-cyan/5 hover:text-gray-100"
               }`}
             >
               {tab.label}

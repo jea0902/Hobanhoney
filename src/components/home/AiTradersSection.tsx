@@ -52,21 +52,21 @@ const STYLES: Record<
   { card: string; emblem: "md" | "sm"; name: string; rate: string; chart: string }
 > = {
   featured: {
-    card: "p-4 sm:p-5 border-amber-200 bg-gradient-to-br from-amber-50 via-white to-white dark:border-amber-900/60 dark:from-amber-950/40 dark:via-gray-900 dark:to-gray-900",
+    card: "border-brand-gold/50 bg-gradient-to-br from-brand-gold/15 via-gray-900 to-gray-900 p-4 sm:p-5",
     emblem: "sm",
     name: "text-lg",
     rate: "text-xl",
     chart: "h-10",
   },
   large: {
-    card: "p-4 sm:p-5 border-yellow-200 bg-gradient-to-br from-yellow-50/70 via-white to-white dark:border-yellow-900/50 dark:from-yellow-950/20 dark:via-gray-900 dark:to-gray-900",
+    card: "border-brand-cyan/40 bg-gradient-to-br from-brand-cyan/10 via-gray-900 to-gray-900 p-4 sm:p-5",
     emblem: "sm",
     name: "text-lg",
     rate: "text-xl",
     chart: "h-10",
   },
   small: {
-    card: "p-4 border-gray-100 bg-white dark:border-gray-800 dark:bg-gray-900",
+    card: "panel p-4",
     emblem: "sm",
     name: "text-lg",
     rate: "text-xl",
@@ -144,8 +144,8 @@ export default async function AiTradersSection() {
   return (
     <section className="px-6 py-6">
       <div className="mx-auto max-w-6xl xl:max-w-none">
-        <h2 className="mb-3 flex items-center gap-2 text-base font-bold text-gray-900 dark:text-gray-100 sm:text-lg">
-          <span className="h-2 w-2 shrink-0 rounded-full bg-indigo-500" />
+        <h2 className="mb-3 flex items-center gap-2 text-base font-bold text-brand-gold sm:text-lg">
+          <span className="h-2 w-2 shrink-0 rounded-full bg-brand-cyan" />
           AI 트레이더
           <span className="text-xs font-medium text-gray-400 sm:text-sm">
             (매일 오전 7시 30분 갱신)

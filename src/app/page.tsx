@@ -1,4 +1,5 @@
 import Navbar from "@/components/home/Navbar";
+import Hero from "@/components/home/Hero";
 import MarketOverview from "@/components/home/MarketOverview";
 import MarketMood from "@/components/home/MarketMood";
 import UpcomingEvents from "@/components/home/UpcomingEvents";
@@ -20,6 +21,7 @@ export default function Home() {
       <AutoRefresh intervalMs={60000} />
       <Navbar active="home" />
       <main className="min-w-0">
+        <Hero />
         <MarketOverview />
         <MarketMood />
         <UpcomingEvents />

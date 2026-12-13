@@ -92,10 +92,10 @@ export default async function RankerGrid() {
       </div>
 
       {/* 데스크탑: 테이블형 */}
-      <div className="hidden overflow-x-auto rounded-2xl border border-gray-100 bg-white shadow-sm dark:border-gray-800 dark:bg-gray-900 sm:block">
+      <div className="hidden overflow-x-auto rounded-2xl panel sm:block">
         <table className="w-full min-w-[860px] border-collapse">
           <thead>
-            <tr className="border-b border-gray-100 dark:border-gray-800">
+            <tr className="border-b border-brand-cyan/20">
               {TABLE_HEADERS.map((header, index) => (
                 <th
                   key={header}
@@ -131,7 +131,7 @@ function RankerCard({
   const name = truncateAddress(ranker.wallet_address);
 
   return (
-    <div className="rounded-2xl border border-gray-100 bg-white p-4 shadow-sm dark:border-gray-800 dark:bg-gray-900">
+    <div className="rounded-2xl panel p-4">
       <div className="flex items-center justify-between">
         <span className="text-base font-semibold text-gray-900 dark:text-gray-100">{name}</span>
         {ranker.note && (
@@ -192,7 +192,7 @@ function renderRankerRows(
 
   if (!positions || positions.length === 0) {
     return (
-      <tr key={ranker.id} className="border-b border-gray-50 last:border-0 dark:border-gray-800">
+      <tr key={ranker.id} className="border-b border-brand-cyan/10 last:border-0 hover:bg-brand-cyan/5">
         <td className="whitespace-nowrap px-4 py-3 text-base font-semibold text-gray-900 dark:text-gray-100">
           {name}
         </td>
@@ -214,7 +214,7 @@ function renderRankerRows(
     return (
       <tr
         key={`${ranker.id}-${position.coin}`}
-        className="border-b border-gray-50 last:border-0 dark:border-gray-800"
+        className="border-b border-brand-cyan/10 last:border-0 hover:bg-brand-cyan/5"
       >
         {index === 0 && (
           <td

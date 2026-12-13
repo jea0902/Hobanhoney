@@ -4,7 +4,7 @@ import { addNote, deleteNote, updateNote } from "./actions";
 export const dynamic = "force-dynamic";
 
 const INPUT_CLASS =
-  "w-full rounded-lg border border-gray-200 px-3 py-2 text-sm text-gray-900 outline-none focus:border-gray-400 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100 dark:focus:border-gray-500";
+  "w-full rounded-lg border border-gray-200 px-3 py-2 text-sm text-gray-900 outline-none focus:border-brand-cyan dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100 dark:focus:border-brand-cyan";
 
 interface NoteRow {
   id: string;
@@ -53,7 +53,7 @@ function NoteSection({
   notes: NoteRow[];
 }) {
   return (
-    <section className="rounded-2xl border border-gray-200 bg-white p-6 dark:border-gray-800 dark:bg-gray-900">
+    <section className="rounded-2xl panel p-6">
       <div className="mb-3 flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
         <h2 className="text-sm font-bold text-gray-900 dark:text-gray-100">{title}</h2>
         {subtitle && <p className="text-xs text-gray-500 dark:text-gray-400">- {subtitle}</p>}
@@ -103,7 +103,7 @@ function NoteSection({
         />
         <button
           type="submit"
-          className="shrink-0 self-start rounded-lg bg-[#3182F6] px-4 py-2 text-sm font-semibold text-white"
+          className="shrink-0 self-start rounded-lg bg-brand-cyan px-4 py-2 text-sm font-semibold text-gray-950 hover:brightness-110"
         >
           추가
         </button>

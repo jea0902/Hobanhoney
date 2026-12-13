@@ -4,7 +4,7 @@ import { addRanker, deleteRanker } from "./actions";
 export const dynamic = "force-dynamic";
 
 const INPUT_CLASS =
-  "rounded-lg border border-gray-200 px-3 py-2 text-sm text-gray-900 outline-none focus:border-gray-400 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100 dark:focus:border-gray-500";
+  "rounded-lg border border-gray-200 px-3 py-2 text-sm text-gray-900 outline-none focus:border-brand-cyan dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100 dark:focus:border-brand-cyan";
 
 interface RankerRow {
   id: string;
@@ -30,7 +30,7 @@ export default async function RankersAdminPage() {
         </p>
       </div>
 
-      <div className="rounded-2xl border border-gray-200 bg-white p-6 dark:border-gray-800 dark:bg-gray-900">
+      <div className="rounded-2xl panel p-6">
         <h2 className="mb-3 text-sm font-bold text-gray-900 dark:text-gray-100">지갑 주소 추가</h2>
         <form action={addRanker} className="flex flex-col gap-3">
           <label className="flex flex-col gap-1">
@@ -51,7 +51,7 @@ export default async function RankersAdminPage() {
           </label>
           <button
             type="submit"
-            className="rounded-lg bg-[#3182F6] px-4 py-2 text-sm font-semibold text-white"
+            className="rounded-lg bg-brand-cyan px-4 py-2 text-sm font-semibold text-gray-950 hover:brightness-110"
           >
             추가
           </button>
@@ -68,7 +68,7 @@ export default async function RankersAdminPage() {
         {rankers.map((ranker) => (
           <li
             key={ranker.id}
-            className="flex items-center justify-between gap-3 rounded-2xl border border-gray-200 bg-white p-4 dark:border-gray-800 dark:bg-gray-900"
+            className="flex items-center justify-between gap-3 rounded-2xl panel p-4"
           >
             <div className="min-w-0">
               <p className="truncate text-sm font-semibold text-gray-900 dark:text-gray-100">
