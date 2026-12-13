@@ -132,7 +132,7 @@ export default async function TraderPage({ params }: { params: { name: string } 
           </div>
 
           {/* 트레이더마다 다른 요약 문장 — 숫자 표만 있는 페이지보다 읽을 거리를 준다 */}
-          <div className="mt-6 rounded-2xl border border-gray-100 bg-white p-5 text-[15px] leading-7 text-gray-700 shadow-sm dark:border-gray-800 dark:bg-gray-900 dark:text-gray-300">
+          <div className="mt-6 rounded-2xl panel p-5 text-[15px] leading-7 text-gray-700 dark:text-gray-300">
             {/* 검색엔진은 표보다 문장을 잘 읽고, 이 문장이 자주 바뀌어 "갱신되는 페이지"로 보인다 */}
             <p className="mb-2">
               {open ? (
@@ -236,7 +236,7 @@ export default async function TraderPage({ params }: { params: { name: string } 
 
 function StatCard({ label, value, sub }: { label: string; value: string; sub: string }) {
   return (
-    <div className="rounded-2xl border border-gray-100 bg-white p-4 shadow-sm dark:border-gray-800 dark:bg-gray-900">
+    <div className="rounded-2xl panel p-4">
       <p className="text-xs text-gray-400">{label}</p>
       <p className="mt-2 text-xl font-extrabold text-gray-900 dark:text-gray-100">{value}</p>
       <p className="mt-1 text-xs text-gray-400">{sub}</p>
@@ -246,7 +246,7 @@ function StatCard({ label, value, sub }: { label: string; value: string; sub: st
 
 function HistoryTable({ rows }: { rows: PositionRow[] }) {
   return (
-    <div className="mt-3 overflow-x-auto rounded-2xl border border-gray-100 bg-white shadow-sm dark:border-gray-800 dark:bg-gray-900">
+    <div className="mt-3 overflow-x-auto rounded-2xl panel">
       <table className="w-full min-w-[640px] border-collapse text-sm">
         <thead>
           <tr className="border-b border-gray-100 text-gray-400 dark:border-gray-800 dark:text-gray-500">

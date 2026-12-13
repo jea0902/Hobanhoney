@@ -92,7 +92,7 @@ export default async function RankerGrid() {
       </div>
 
       {/* 데스크탑: 테이블형 */}
-      <div className="hidden overflow-x-auto rounded-2xl border border-gray-100 bg-white shadow-sm dark:border-gray-800 dark:bg-gray-900 sm:block">
+      <div className="hidden overflow-x-auto rounded-2xl panel sm:block">
         <table className="w-full min-w-[860px] border-collapse">
           <thead>
             <tr className="border-b border-gray-100 dark:border-gray-800">
@@ -131,7 +131,7 @@ function RankerCard({
   const name = truncateAddress(ranker.wallet_address);
 
   return (
-    <div className="rounded-2xl border border-gray-100 bg-white p-4 shadow-sm dark:border-gray-800 dark:bg-gray-900">
+    <div className="rounded-2xl panel p-4">
       <div className="flex items-center justify-between">
         <span className="text-base font-semibold text-gray-900 dark:text-gray-100">{name}</span>
         {ranker.note && (

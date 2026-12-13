@@ -5,7 +5,7 @@ export default function AdminLoginPage({ searchParams }: { searchParams: { error
     <main className="flex min-h-screen items-center justify-center bg-[#F5F6F8] p-6 dark:bg-gray-950">
       <form
         action={login}
-        className="flex w-full max-w-sm flex-col gap-4 rounded-2xl border border-gray-200 bg-white p-6 dark:border-gray-800 dark:bg-gray-900"
+        className="flex w-full max-w-sm flex-col gap-4 rounded-2xl panel p-6"
       >
         <h1 className="text-lg font-bold text-gray-900 dark:text-gray-100">관리자 로그인</h1>
         <input

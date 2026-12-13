@@ -42,7 +42,7 @@ export default async function AiPage() {
             손익·수익률은 0 기준선보다 위면 번 것, 아래면 잃은 것. 회색 긴 점선은 같은 돈으로
             나스닥100(QQQ)만 매월 사 모았을 때로, 이보다 위면 지수 적립보다 나은 것.
           </p>
-          <div className="rounded-2xl border border-gray-100 bg-white p-4 shadow-sm dark:border-gray-800 dark:bg-gray-900">
+          <div className="rounded-2xl panel p-4">
             <AiBalanceChart ais={ais} baseline={NASDAQ_BASELINE} rows={timeline} />
           </div>
 
@@ -53,7 +53,7 @@ export default async function AiPage() {
             달마다 시드(월초 자산 + 그 달 입금) 대비 수익률.
           </p>
 
-          <div className="overflow-x-auto rounded-2xl border border-gray-100 bg-white shadow-sm dark:border-gray-800 dark:bg-gray-900">
+          <div className="overflow-x-auto rounded-2xl panel">
             <table className="w-full min-w-[640px] border-collapse text-sm">
               <thead>
                 <tr className="border-b border-gray-100 text-gray-400 dark:border-gray-800">

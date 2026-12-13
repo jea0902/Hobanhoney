@@ -110,7 +110,7 @@ export default async function PositionGrid() {
       </div>
 
       {/* 데스크탑: 테이블형 */}
-      <div className="hidden rounded-2xl border border-gray-100 bg-white shadow-sm dark:border-gray-800 dark:bg-gray-900 sm:block">
+      <div className="hidden rounded-2xl panel sm:block">
         <HorizontalScrollArrows>
           <table className="w-full min-w-[720px] border-collapse">
             <thead>
@@ -152,7 +152,7 @@ function ConsensusBar({ longCount, shortCount }: { longCount: number; shortCount
     longCount === shortCount ? "반반이라 판단 보류" : longCount > shortCount ? "숏?" : "롱?";
 
   return (
-    <div className="mb-4 rounded-2xl border border-gray-100 bg-white p-4 shadow-sm dark:border-gray-800 dark:bg-gray-900">
+    <div className="mb-4 rounded-2xl panel p-4">
       <div className="flex items-baseline justify-between gap-2">
         <p className="text-sm font-bold text-gray-900 dark:text-gray-100">인간지표 컨센서스</p>
         <p className="text-xs text-gray-400">반대로 가면 {reverse}</p>
@@ -253,7 +253,7 @@ function TraderCard({
   const row = trader.openRow;
 
   return (
-    <div className="rounded-2xl border border-gray-100 bg-white p-4 shadow-sm dark:border-gray-800 dark:bg-gray-900">
+    <div className="rounded-2xl panel p-4">
       <div className="flex items-center justify-between">
         <TraderName trader={trader} />
         <div className="text-right">

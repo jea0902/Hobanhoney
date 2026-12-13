@@ -128,7 +128,7 @@ export default async function MmPage() {
           신호임. 알림은 알림 전 4시간 동안 가장 크게 움직인 폭으로 유형을 나눠 따로 집계함 (조용함
           ±5% 이내, 중간 ±5~20%, 급등·급락 20% 초과).
         </p>
-        <div className="mb-2 overflow-x-auto rounded-2xl border border-gray-100 bg-white shadow-sm dark:border-gray-800 dark:bg-gray-900">
+        <div className="mb-2 overflow-x-auto rounded-2xl panel">
           <table className="w-full border-collapse text-sm">
             <thead>
               <tr className="border-b border-gray-100 text-gray-400 dark:border-gray-800">
@@ -195,11 +195,11 @@ export default async function MmPage() {
           있음.
         </p>
         {alerts.length === 0 ? (
-          <p className="rounded-2xl border border-gray-100 bg-white p-6 text-center text-sm text-gray-500 shadow-sm dark:border-gray-800 dark:bg-gray-900 dark:text-gray-400">
+          <p className="rounded-2xl panel p-6 text-center text-sm text-gray-500 dark:text-gray-400">
             아직 조건에 맞는 종목 없음. 매시 5분마다 확인함.
           </p>
         ) : (
-          <div className="overflow-x-auto rounded-2xl border border-gray-100 bg-white shadow-sm dark:border-gray-800 dark:bg-gray-900">
+          <div className="overflow-x-auto rounded-2xl panel">
             <table className="w-full min-w-[1260px] border-collapse text-sm">
               <thead>
                 <tr className="border-b border-gray-100 text-gray-400 dark:border-gray-800">
@@ -331,11 +331,11 @@ export default async function MmPage() {
           매매 신호가 아니라 지켜볼 코인을 좁히는 용도임. 매일 한 번 갱신함.
         </p>
         {watchlist.length === 0 ? (
-          <p className="rounded-2xl border border-gray-100 bg-white p-6 text-center text-sm text-gray-500 shadow-sm dark:border-gray-800 dark:bg-gray-900 dark:text-gray-400">
+          <p className="rounded-2xl panel p-6 text-center text-sm text-gray-500 dark:text-gray-400">
             아직 기록 없음.
           </p>
         ) : (
-          <div className="overflow-x-auto rounded-2xl border border-gray-100 bg-white shadow-sm dark:border-gray-800 dark:bg-gray-900">
+          <div className="overflow-x-auto rounded-2xl panel">
             <table className="w-full border-collapse text-sm">
               <thead>
                 <tr className="border-b border-gray-100 text-gray-400 dark:border-gray-800">
@@ -403,11 +403,11 @@ export default async function MmPage() {
             ` 지금까지 ${watchlistHit.done}건 중 ${watchlistHit.pumped}건 펌핑 (${((watchlistHit.pumped / watchlistHit.done) * 100).toFixed(1)}%, 분석 때 약 11%·전체 평균 4.9%).`}
         </p>
         {watchlistResults.length === 0 ? (
-          <p className="rounded-2xl border border-gray-100 bg-white p-6 text-center text-sm text-gray-500 shadow-sm dark:border-gray-800 dark:bg-gray-900 dark:text-gray-400">
+          <p className="rounded-2xl panel p-6 text-center text-sm text-gray-500 dark:text-gray-400">
             첫 결과는 2026-12-01 무렵부터 나옴 (2026-10-23 후보 + 38일).
           </p>
         ) : (
-          <div className="overflow-x-auto rounded-2xl border border-gray-100 bg-white shadow-sm dark:border-gray-800 dark:bg-gray-900">
+          <div className="overflow-x-auto rounded-2xl panel">
             <table className="w-full border-collapse text-sm">
               <thead>
                 <tr className="border-b border-gray-100 text-gray-400 dark:border-gray-800">
@@ -499,11 +499,11 @@ export default async function MmPage() {
           </li>
         </ul>
         {holderCoins.length === 0 ? (
-          <p className="rounded-2xl border border-gray-100 bg-white p-6 text-center text-sm text-gray-500 shadow-sm dark:border-gray-800 dark:bg-gray-900 dark:text-gray-400">
+          <p className="rounded-2xl panel p-6 text-center text-sm text-gray-500 dark:text-gray-400">
             2026-10-26 첫 기록 예정. 상태 판단은 7일치가 쌓인 2026-11-01부터.
           </p>
         ) : (
-          <div className="overflow-x-auto rounded-2xl border border-gray-100 bg-white shadow-sm dark:border-gray-800 dark:bg-gray-900">
+          <div className="overflow-x-auto rounded-2xl panel">
             <table className="w-full min-w-[1100px] border-collapse text-sm">
               <thead>
                 <tr className="border-b border-gray-100 text-gray-400 dark:border-gray-800">

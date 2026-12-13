@@ -133,7 +133,7 @@ export default async function AiTraderPage({ params }: { params: { id: string } 
           {latest && <p className="mt-2 text-xs text-gray-400">{latest.date} 기준</p>}
         </section>
 
-        <section className="rounded-2xl border border-gray-100 bg-white p-5 shadow-sm dark:border-gray-800 dark:bg-gray-900">
+        <section className="rounded-2xl panel p-5">
           <h2 className="text-sm font-bold text-gray-900 dark:text-gray-100">전략</h2>
           <ul className="mt-3 flex list-disc flex-col gap-1.5 pl-5 text-sm leading-6 text-gray-700 dark:text-gray-300">
             {meta.rules.map((rule) => (
@@ -163,11 +163,11 @@ export default async function AiTraderPage({ params }: { params: { id: string } 
             보유 종목 ({holdings.length})
           </h2>
           {sortedHoldings.length === 0 ? (
-            <p className="rounded-2xl border border-gray-100 bg-white p-4 text-sm text-gray-400 dark:border-gray-800 dark:bg-gray-900">
+            <p className="rounded-2xl panel p-4 text-sm text-gray-400">
               현재 현금만 보유
             </p>
           ) : (
-            <div className="overflow-x-auto rounded-2xl border border-gray-100 bg-white shadow-sm dark:border-gray-800 dark:bg-gray-900">
+            <div className="overflow-x-auto rounded-2xl panel">
               <table className="w-full min-w-[560px] border-collapse text-sm">
                 <thead>
                   <tr className="border-b border-gray-100 text-gray-400 dark:border-gray-800">
@@ -223,7 +223,7 @@ export default async function AiTraderPage({ params }: { params: { id: string } 
           <h2 className="mb-3 text-sm font-bold text-gray-900 dark:text-gray-100">
             매매 기록 (최근 {trades.length}건)
           </h2>
-          <div className="max-h-[560px] overflow-auto rounded-2xl border border-gray-100 bg-white shadow-sm dark:border-gray-800 dark:bg-gray-900">
+          <div className="max-h-[560px] overflow-auto rounded-2xl panel">
             <table className="w-full min-w-[640px] border-collapse text-sm">
               <thead className="sticky top-0 bg-white dark:bg-gray-900">
                 <tr className="border-b border-gray-100 text-gray-400 dark:border-gray-800">
@@ -276,7 +276,7 @@ export default async function AiTraderPage({ params }: { params: { id: string } 
 
 function SummaryCard({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <div className="rounded-2xl border border-gray-100 bg-white p-4 shadow-sm dark:border-gray-800 dark:bg-gray-900">
+    <div className="rounded-2xl panel p-4">
       <p className="text-xs text-gray-400">{label}</p>
       <p className="mt-1 text-lg font-extrabold text-gray-900 dark:text-gray-100">{children}</p>
     </div>

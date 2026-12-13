@@ -30,7 +30,7 @@ export default function AiEquityChart({ equity }: { equity: AiEquity[] }) {
   const investedColor = isDark ? "#4B5563" : "#D1D5DB";
 
   return (
-    <div className="rounded-2xl border border-gray-100 bg-white p-4 shadow-sm dark:border-gray-800 dark:bg-gray-900">
+    <div className="rounded-2xl panel p-4">
       <div className="h-64">
         <ResponsiveContainer width="100%" height="100%">
           <LineChart data={data}>

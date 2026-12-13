@@ -30,7 +30,7 @@ export default async function RankersAdminPage() {
         </p>
       </div>
 
-      <div className="rounded-2xl border border-gray-200 bg-white p-6 dark:border-gray-800 dark:bg-gray-900">
+      <div className="rounded-2xl panel p-6">
         <h2 className="mb-3 text-sm font-bold text-gray-900 dark:text-gray-100">지갑 주소 추가</h2>
         <form action={addRanker} className="flex flex-col gap-3">
           <label className="flex flex-col gap-1">
@@ -68,7 +68,7 @@ export default async function RankersAdminPage() {
         {rankers.map((ranker) => (
           <li
             key={ranker.id}
-            className="flex items-center justify-between gap-3 rounded-2xl border border-gray-200 bg-white p-4 dark:border-gray-800 dark:bg-gray-900"
+            className="flex items-center justify-between gap-3 rounded-2xl panel p-4"
           >
             <div className="min-w-0">
               <p className="truncate text-sm font-semibold text-gray-900 dark:text-gray-100">

@@ -53,7 +53,7 @@ function NoteSection({
   notes: NoteRow[];
 }) {
   return (
-    <section className="rounded-2xl border border-gray-200 bg-white p-6 dark:border-gray-800 dark:bg-gray-900">
+    <section className="rounded-2xl panel p-6">
       <div className="mb-3 flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
         <h2 className="text-sm font-bold text-gray-900 dark:text-gray-100">{title}</h2>
         {subtitle && <p className="text-xs text-gray-500 dark:text-gray-400">- {subtitle}</p>}
