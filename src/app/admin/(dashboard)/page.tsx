@@ -60,7 +60,7 @@ export default async function AdminPage() {
       <div className="flex gap-2">
         <Link
           href="/admin/new?type=actual"
-          className="flex-1 rounded-lg bg-[#3182F6] px-4 py-2 text-center text-sm font-semibold text-white"
+          className="flex-1 rounded-lg bg-brand-cyan px-4 py-2 text-center text-sm font-semibold text-gray-950 hover:brightness-110"
         >
           + 실제 포지션 추가
         </Link>
