@@ -29,7 +29,7 @@ export default async function MarketCalendar() {
 
   return (
     <div>
-      <h2 className="mb-3 text-lg font-bold text-brand-gold">증시 캘린더</h2>
+      <h2 className="mb-3 text-lg font-bold text-brand-gold glow-gold">증시 캘린더</h2>
       {days.length === 0 ? (
         <div className="flex h-24 items-center justify-center rounded-2xl bg-gray-50 text-sm text-gray-500 dark:bg-gray-900 dark:text-gray-400">
           일정을 불러오지 못함

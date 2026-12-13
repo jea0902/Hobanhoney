@@ -6,14 +6,51 @@ body {
   @apply bg-white text-gray-900 dark:bg-gray-950 dark:text-gray-100;
 }
 
-/* 홀로그램 패널: 반투명 네이비 + 옅은 시안 외곽선. 호버하면 외곽선만 밝아진다 (글로우는 일부러 뺌). */
+/* 홀로그램 패널: 반투명 네이비 + 시안 외곽선 + 안쪽 발광 + 네 모서리 장식선.
+   모서리 장식선(::before)은 둥근 모서리(16px)가 끝나는 지점부터 그려서 곡선 밖으로 튀지 않게 한다.
+   --frame 색을 바꾸면 골드 프레임이 된다(.panel-gold). 호버하면 외곽선과 장식선이 밝아진다. */
 @layer components {
   .panel {
-    @apply border border-brand-cyan/15 bg-brand-panel/80 shadow-[inset_0_1px_0_rgba(54,217,208,0.08)] transition-colors hover:border-brand-cyan/40;
+    --frame: rgba(54, 217, 208, 0.85);
+    @apply relative border border-brand-cyan/25 bg-brand-panel/75 shadow-[inset_0_0_32px_rgba(54,217,208,0.06)] transition-colors hover:border-brand-cyan/50;
+  }
+  .panel::before {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    border-radius: inherit;
+    pointer-events: none;
+    background:
+      linear-gradient(var(--frame), var(--frame)) left 16px top 0 / 22px 2px no-repeat,
+      linear-gradient(var(--frame), var(--frame)) left 0 top 16px / 2px 22px no-repeat,
+      linear-gradient(var(--frame), var(--frame)) right 16px top 0 / 22px 2px no-repeat,
+      linear-gradient(var(--frame), var(--frame)) right 0 top 16px / 2px 22px no-repeat,
+      linear-gradient(var(--frame), var(--frame)) left 16px bottom 0 / 22px 2px no-repeat,
+      linear-gradient(var(--frame), var(--frame)) left 0 bottom 16px / 2px 22px no-repeat,
+      linear-gradient(var(--frame), var(--frame)) right 16px bottom 0 / 22px 2px no-repeat,
+      linear-gradient(var(--frame), var(--frame)) right 0 bottom 16px / 2px 22px no-repeat;
+  }
+  /* 얇은 한 줄 바처럼 높이가 낮은 패널은 모서리 장식선이 겹쳐서 뺀다 */
+  .panel-flat::before {
+    display: none;
+  }
+  .panel-gold {
+    --frame: rgba(217, 182, 111, 0.9);
+    @apply border-brand-gold/40 hover:border-brand-gold/70;
+  }
+  /* 배경 이미지가 패널 뒤에서 흐려지게. 모바일은 블러 비용이 커서 넓은 화면에서만 */
+  @media (min-width: 768px) {
+    .panel {
+      backdrop-filter: blur(6px);
+    }
+  }
+  /* 골드 제목의 은은한 발광 (시안의 NEXUS 제목 느낌) */
+  .glow-gold {
+    text-shadow: 0 0 14px rgba(217, 182, 111, 0.35);
   }
 }
 
-/* 모든 페이지 뒤에 고정으로 깔리는 도시 배경. 위쪽은 도시가 보이고 아래로 갈수록 어두워져서 데이터 가독성을 해치지 않는다.
+/* 모든 페이지 뒤에 고정으로 깔리는 도시 배경. 위는 도시가 비치고 아래로 갈수록 어두워진다.
    position: fixed라 스크롤해도 한 번만 그려지고, 파일은 next.config.mjs에서 캐시를 길게 준다. */
 body::before {
   content: "";
@@ -21,6 +58,19 @@ body::before {
   inset: 0;
   z-index: -1;
   background:
-    linear-gradient(to bottom, rgba(8, 13, 24, 0.55), rgba(8, 13, 24, 0.9) 70%),
+    linear-gradient(to bottom, rgba(8, 13, 24, 0.5), rgba(8, 13, 24, 0.86) 70%),
     url("/bg-city.jpg") center top / cover no-repeat;
+}
+
+/* 페이지가 열릴 때 한 번만 부드럽게 올라오며 나타남. 모션 감소 설정이면 적용하지 않음. */
+@media (prefers-reduced-motion: no-preference) {
+  main {
+    animation: fade-up 0.5s ease-out both;
+  }
+}
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
 }

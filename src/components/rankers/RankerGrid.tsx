@@ -95,7 +95,7 @@ export default async function RankerGrid() {
       <div className="hidden overflow-x-auto rounded-2xl panel sm:block">
         <table className="w-full min-w-[860px] border-collapse">
           <thead>
-            <tr className="border-b border-brand-cyan/20">
+            <tr className="border-b border-brand-cyan/20 bg-brand-cyan/5">
               {TABLE_HEADERS.map((header, index) => (
                 <th
                   key={header}

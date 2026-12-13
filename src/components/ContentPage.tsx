@@ -19,7 +19,7 @@ export default function ContentPage({
       <Navbar />
       <main className="px-6 py-10">
         <article className="mx-auto max-w-3xl rounded-2xl panel p-6 sm:p-10">
-          <h1 className="text-2xl font-extrabold text-brand-gold">{title}</h1>
+          <h1 className="text-2xl font-extrabold text-brand-gold glow-gold">{title}</h1>
           {description && (
             <p className="mt-2 text-sm text-gray-500 dark:text-gray-400">{description}</p>
           )}
