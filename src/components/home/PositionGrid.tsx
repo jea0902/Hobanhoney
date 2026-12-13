@@ -114,7 +114,7 @@ export default async function PositionGrid() {
         <HorizontalScrollArrows>
           <table className="w-full min-w-[720px] border-collapse">
             <thead>
-              <tr className="border-b border-gray-100 dark:border-gray-800">
+              <tr className="border-b border-brand-cyan/20">
                 {TABLE_HEADERS.map((header, index) => (
                   <th
                     key={header}
@@ -342,7 +342,7 @@ function TraderRow({
 
   if (!row) {
     return (
-      <tr className="border-b border-gray-50 last:border-0 dark:border-gray-800">
+      <tr className="border-b border-brand-cyan/10 last:border-0 hover:bg-brand-cyan/5">
         <TraderCell trader={trader} />
         <td colSpan={7} className="px-4 py-3 text-base text-gray-400 dark:text-gray-500">
           포지션 없음
@@ -356,7 +356,7 @@ function TraderRow({
   if (row.type === "statement") {
     const isLong = row.direction === "Long";
     return (
-      <tr className="border-b border-gray-50 last:border-0 dark:border-gray-800">
+      <tr className="border-b border-brand-cyan/10 last:border-0 hover:bg-brand-cyan/5">
         <TraderCell trader={trader} />
         <td colSpan={7} className="px-4 py-3 text-base text-gray-700 dark:text-gray-300">
           <span className="line-clamp-1">“{row.quote}”</span>{" "}
@@ -377,7 +377,7 @@ function TraderRow({
     returnRate === null ? "text-gray-400" : returnRate >= 0 ? "text-red-500" : "text-blue-500";
 
   return (
-    <tr className="border-b border-gray-50 last:border-0 dark:border-gray-800">
+    <tr className="border-b border-brand-cyan/10 last:border-0 hover:bg-brand-cyan/5">
       <TraderCell trader={trader} />
       <td className="whitespace-nowrap px-4 py-3 text-base text-gray-700 dark:text-gray-300">
         {displaySymbol(row.symbol!)}
