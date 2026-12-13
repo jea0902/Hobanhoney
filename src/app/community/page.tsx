@@ -15,7 +15,7 @@ export const metadata: Metadata = {
 
 export default function CommunityPage() {
   return (
-    <div className="min-h-screen bg-white pb-14 dark:bg-gray-950 lg:pb-0 lg:pl-56">
+    <div className="min-h-screen pb-14 lg:pb-0 lg:pl-56">
       <Navbar active="community" />
       <main className="mx-auto flex max-w-4xl flex-col gap-6 px-6 py-6 xl:max-w-none">
         <ContrarianSignal />

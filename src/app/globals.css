@@ -12,3 +12,15 @@ body {
     @apply border border-brand-cyan/15 bg-brand-panel/80 shadow-[inset_0_1px_0_rgba(54,217,208,0.08)] transition-colors hover:border-brand-cyan/40;
   }
 }
+
+/* 모든 페이지 뒤에 고정으로 깔리는 도시 배경. 위쪽은 도시가 보이고 아래로 갈수록 어두워져서 데이터 가독성을 해치지 않는다.
+   position: fixed라 스크롤해도 한 번만 그려지고, 파일은 next.config.mjs에서 캐시를 길게 준다. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(to bottom, rgba(8, 13, 24, 0.55), rgba(8, 13, 24, 0.9) 70%),
+    url("/bg-city.jpg") center top / cover no-repeat;
+}

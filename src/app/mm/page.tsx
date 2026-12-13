@@ -107,7 +107,7 @@ export default async function MmPage() {
   const holderResults = await getHolderStatusResults();
 
   return (
-    <div className="min-h-screen bg-white pb-14 dark:bg-gray-950 lg:pb-0 lg:pl-56">
+    <div className="min-h-screen pb-14 lg:pb-0 lg:pl-56">
       <Navbar active="mm" />
       <main className="mx-auto max-w-6xl px-6 pb-10 pt-6">
         <h1 className="mb-1 text-base font-bold text-brand-gold sm:text-lg">

@@ -2,7 +2,7 @@ import { login } from "../actions";
 
 export default function AdminLoginPage({ searchParams }: { searchParams: { error?: string } }) {
   return (
-    <main className="flex min-h-screen items-center justify-center bg-gray-950 p-6">
+    <main className="flex min-h-screen items-center justify-center p-6">
       <form
         action={login}
         className="flex w-full max-w-sm flex-col gap-4 rounded-2xl panel p-6"

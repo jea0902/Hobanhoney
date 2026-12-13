@@ -76,7 +76,7 @@ export default function AdminSidebar({
   return (
     <>
       {/* 데스크탑: 항상 고정 표시 */}
-      <aside className="hidden w-56 shrink-0 flex-col border-r border-brand-cyan/15 bg-gradient-to-b from-gray-900 to-gray-950 p-4 sm:flex">
+      <aside className="hidden w-56 shrink-0 flex-col border-r border-brand-cyan/15 bg-gray-950/85 p-4 sm:flex">
         <SidebarContent logoutAction={logoutAction} />
       </aside>
 

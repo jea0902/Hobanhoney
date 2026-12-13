@@ -17,7 +17,7 @@ export const revalidate = 60;
 // 증시 캘린더·경제 지표는 이벤트 메뉴로, 역발상 신호등은 커뮤니티 메뉴로, BTC 실시간 가격은 실시간 포지션 제목 오른쪽으로 옮김.
 export default function Home() {
   return (
-    <div className="min-h-screen bg-white pb-14 dark:bg-gray-950 lg:pb-0 lg:pl-56">
+    <div className="min-h-screen pb-14 lg:pb-0 lg:pl-56">
       <AutoRefresh intervalMs={60000} />
       <Navbar active="home" />
       <main className="min-w-0">

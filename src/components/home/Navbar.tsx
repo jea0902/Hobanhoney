@@ -29,11 +29,11 @@ function Logo() {
 export default function Navbar({ active }: { active?: (typeof TABS)[number]["key"] }) {
   return (
     <>
-      <header className="sticky top-0 z-20 flex h-14 w-full items-center border-b border-gray-200 bg-white px-4 dark:border-gray-800 dark:bg-gray-950 sm:px-6 lg:hidden">
+      <header className="sticky top-0 z-20 flex h-14 w-full items-center border-b border-gray-200 bg-white px-4 dark:border-gray-800 dark:bg-gray-950/90 sm:px-6 lg:hidden">
         <Logo />
       </header>
 
-      <nav className="fixed inset-x-0 bottom-0 z-20 flex h-14 border-t border-brand-cyan/15 bg-gray-950 lg:hidden">
+      <nav className="fixed inset-x-0 bottom-0 z-20 flex h-14 border-t border-brand-cyan/15 bg-gray-950/90 lg:hidden">
         {TABS.map((tab) => (
           <Link
             key={tab.key}
@@ -49,7 +49,7 @@ export default function Navbar({ active }: { active?: (typeof TABS)[number]["key
         ))}
       </nav>
 
-      <aside className="fixed inset-y-0 left-0 z-20 hidden w-56 flex-col border-r border-brand-cyan/15 bg-gradient-to-b from-gray-900 to-gray-950 lg:flex">
+      <aside className="fixed inset-y-0 left-0 z-20 hidden w-56 flex-col border-r border-brand-cyan/15 bg-gray-950/85 lg:flex">
         <div className="flex h-14 items-center px-5">
           <Logo />
         </div>
