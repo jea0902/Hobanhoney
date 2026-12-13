@@ -1,4 +1,4 @@
-import { getJournalEntries, syncTradeJournal } from "@/lib/tradeJournal";
+import { getJournalEntries, syncClosedTradesToJournal, syncTradeJournal } from "@/lib/tradeJournal";
 import { displaySymbol } from "@/lib/symbol";
 import { saveJournalReasons } from "./actions";
 
@@ -22,6 +22,7 @@ function formatKst(iso: string) {
 export default async function JournalAdminPage() {
   // 페이지를 열 때마다 Bybit 열린 포지션과 맞춰서, 새로 진입한 포지션이 바로 항목으로 생긴다.
   await syncTradeJournal();
+  await syncClosedTradesToJournal();
   const entries = await getJournalEntries();
 
   return (
@@ -30,7 +31,8 @@ export default async function JournalAdminPage() {
         <h1 className="text-lg font-bold text-gray-900 dark:text-gray-100">매매일지</h1>
         <p className="mt-1 text-xs text-gray-400">
           진입하면 날짜·종목·포지션·비중이 자동 기록됨 (이 페이지를 열 때와 6시간마다 Bybit와
-          동기화). 그 사이에 열었다 닫은 짧은 포지션은 기록되지 않음.
+          동기화). 그 사이에 열었다 닫은 짧은 포지션은 Bybit 청산 기록·체결 내역으로 나중에
+          채워지고, 종료된 항목에는 실현손익(USDT)이 붙음.
         </p>
       </div>
 
@@ -47,7 +49,7 @@ export default async function JournalAdminPage() {
           <form
             key={entry.id}
             action={saveJournalReasons.bind(null, entry.id)}
-            className="flex flex-col gap-3 rounded-2xl panel p-5"
+            className="panel flex flex-col gap-3 rounded-2xl p-5"
           >
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-baseline gap-2">
@@ -60,6 +62,14 @@ export default async function JournalAdminPage() {
                 <span className="text-sm text-gray-600 dark:text-gray-300">
                   {entry.position_value.toLocaleString("en-US", { maximumFractionDigits: 2 })} USDT
                 </span>
+                {entry.realized_pnl !== null && (
+                  <span
+                    className={`text-sm font-bold ${entry.realized_pnl >= 0 ? "text-red-500" : "text-blue-500"}`}
+                  >
+                    {entry.realized_pnl > 0 ? "+" : ""}
+                    {entry.realized_pnl.toLocaleString("en-US", { maximumFractionDigits: 2 })} USDT
+                  </span>
+                )}
               </div>
               <span
                 className={`rounded-full px-2 py-0.5 text-xs font-semibold ${
@@ -73,7 +83,8 @@ export default async function JournalAdminPage() {
             </div>
             <p className="-mt-2 text-xs text-gray-400">
               진입 {formatKst(entry.opened_at)}
-              {entry.closed_at && ` · 종료 확인 ${formatKst(entry.closed_at)}`}
+              {entry.closed_at &&
+                ` · ${entry.realized_pnl === null ? "종료 확인" : "종료"} ${formatKst(entry.closed_at)}`}
             </p>
 
             <label className="flex flex-col gap-1">

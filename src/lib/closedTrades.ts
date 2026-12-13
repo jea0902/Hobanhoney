@@ -1,6 +1,9 @@
 import { getSupabase } from "@/lib/supabase";
 import type { ClosedTradeRecord } from "@/lib/bybitPrivate";
 import { getWinRate } from "@/lib/positionMath";
+import { logEvent } from "@/lib/logger";
+import { findOpenedAt } from "@/lib/positionEpisodes";
+import type { PositionEpisode } from "@/lib/positionEpisodes";
 
 export async function upsertClosedTrades(records: ClosedTradeRecord[]) {
   if (records.length === 0) return;
@@ -18,6 +21,24 @@ export async function upsertClosedTrades(records: ClosedTradeRecord[]) {
     })),
     { onConflict: "order_id" },
   );
+}
+
+// 체결 내역으로 찾은 포지션 구간에서 각 청산 기록의 진입 시각을 구해 채운다.
+// upsert와 따로 하는 이유: opened_at 열이 아직 없는 DB에서도 청산 기록 저장 자체는 계속 되게 하려고.
+export async function saveOpenedAt(records: ClosedTradeRecord[], episodes: PositionEpisode[]) {
+  const supabase = getSupabase();
+  for (const record of records) {
+    const openedAt = findOpenedAt(episodes, record.symbol, Date.parse(record.closedAt));
+    if (openedAt === null) continue;
+    const { error } = await supabase
+      .from("closed_trades")
+      .update({ opened_at: new Date(openedAt).toISOString() })
+      .eq("order_id", record.orderId);
+    if (error) {
+      logEvent("error", "closed_trades", "진입 시각 저장 실패", error.message);
+      return;
+    }
+  }
 }
 
 interface DirectionStats {
@@ -41,9 +62,11 @@ interface ClosedTradeRow {
   entry_value: number | null;
   leverage: number | null;
   closed_at: string;
+  // 진입 시각. 체결 내역으로 나중에 채워서 비어 있을 수 있다(그 열을 안 불러온 조회에서는 없음).
+  opened_at?: string | null;
 }
 
-interface GroupedTrade {
+export interface GroupedTrade {
   symbol: string;
   entryPrice: number | null;
   leverage: number | null;
@@ -52,6 +75,10 @@ interface GroupedTrade {
   margin: number;
   direction: "Long" | "Short" | null;
   lastClosedAt: string;
+  // 부분청산 조각들 중 가장 이른 진입 시각 (모르면 null)
+  openedAt: string | null;
+  // 진입 금액(USDT) 합계
+  entryValue: number;
 }
 
 function marginOf(row: ClosedTradeRow) {
@@ -60,7 +87,7 @@ function marginOf(row: ClosedTradeRow) {
 
 // 포지션 하나가 여러 번 부분청산되면 orderId가 다른 별도 행으로 쌓이는데, 같은 진입가(avgEntryPrice)를
 // 공유하는 행들은 사실 같은 포지션의 조각들이라 합산 손익 기준으로 1승/1패만 세야 한다.
-function groupIntoTrades(rows: ClosedTradeRow[]): GroupedTrade[] {
+export function groupIntoTrades(rows: ClosedTradeRow[]): GroupedTrade[] {
   const groups = new Map<string, GroupedTrade>();
   for (const row of rows) {
     const key = `${row.symbol}:${row.avg_entry_price}`;
@@ -68,7 +95,11 @@ function groupIntoTrades(rows: ClosedTradeRow[]): GroupedTrade[] {
     if (existing) {
       existing.pnl += Number(row.closed_pnl);
       existing.margin += marginOf(row);
+      existing.entryValue += Number(row.entry_value ?? 0);
       if (row.closed_at > existing.lastClosedAt) existing.lastClosedAt = row.closed_at;
+      if (row.opened_at && (!existing.openedAt || row.opened_at < existing.openedAt)) {
+        existing.openedAt = row.opened_at;
+      }
     } else {
       groups.set(key, {
         symbol: row.symbol,
@@ -78,6 +109,8 @@ function groupIntoTrades(rows: ClosedTradeRow[]): GroupedTrade[] {
         margin: marginOf(row),
         direction: row.direction,
         lastClosedAt: row.closed_at,
+        openedAt: row.opened_at ?? null,
+        entryValue: Number(row.entry_value ?? 0),
       });
     }
   }
