@@ -12,6 +12,8 @@ const nextConfig = {
   experimental: {
     // Next 14 기본값(30초)이면 메뉴로 페이지를 옮길 때 이전에 받은 화면을 재사용해서 포지션이 늦게 반영된다.
     staleTimes: { dynamic: 0 },
+    // 매매일지 사진 2장(각 2MB 이하)을 서버 액션으로 올린다. 기본값 1MB면 걸리고, Vercel 요청 본문 한도는 4.5MB.
+    serverActions: { bodySizeLimit: "4mb" },
   },
 };
 

@@ -1,4 +1,8 @@
-import { getJournalEntries, syncTradeJournal } from "@/lib/tradeJournal";
+import { getJournalEntries, syncClosedTradesToJournal, syncTradeJournal } from "@/lib/tradeJournal";
+import { findDayStartEquity, getBalanceSnapshots } from "@/lib/balanceSnapshots";
+import { JOURNAL_EMOTIONS } from "@/lib/journalEmotions";
+import type { EmotionScore } from "@/lib/journalEmotions";
+import { getSupabase } from "@/lib/supabase";
 import { displaySymbol } from "@/lib/symbol";
 import { saveJournalReasons } from "./actions";
 
@@ -19,18 +23,92 @@ function formatKst(iso: string) {
   });
 }
 
+// 진입용·종료용 감정 칸과 사진 칸이 같은 모양이라 한 덩어리로 둔다.
+function EmotionAndImage({
+  prefix,
+  emotions,
+  imageUrl,
+}: {
+  prefix: "entry" | "exit";
+  emotions: EmotionScore[] | null;
+  imageUrl: string | null;
+}) {
+  return (
+    <div className="flex flex-col gap-3">
+      <div className="flex flex-col gap-1">
+        <span className="text-xs font-medium text-gray-500 dark:text-gray-400">
+          {prefix === "entry" ? "진입" : "종료"} 시 감정 (해당하는 것만 체크하고 강도 %)
+        </span>
+        <div className="grid grid-cols-1 gap-x-4 gap-y-1 sm:grid-cols-2">
+          {JOURNAL_EMOTIONS.map((name, index) => {
+            const saved = emotions?.find((emotion) => emotion.name === name);
+            return (
+              <label key={name} className="flex items-center gap-2 text-sm text-gray-300">
+                <input
+                  type="checkbox"
+                  name={`${prefix}_emo_${index}`}
+                  defaultChecked={Boolean(saved)}
+                  className="accent-[#36D9D0]"
+                />
+                <span className="flex-1">{name}</span>
+                <input
+                  type="number"
+                  name={`${prefix}_emo_pct_${index}`}
+                  defaultValue={saved?.percent ?? 50}
+                  min={0}
+                  max={100}
+                  className="w-16 rounded border border-gray-700 bg-gray-800 px-2 py-0.5 text-right text-xs text-gray-100 outline-none focus:border-brand-cyan"
+                />
+                <span className="text-xs text-gray-400">%</span>
+              </label>
+            );
+          })}
+        </div>
+      </div>
+      <div className="flex flex-col gap-1">
+        <span className="text-xs font-medium text-gray-500 dark:text-gray-400">
+          {prefix === "entry" ? "진입" : "종료"} 사진 (2MB 이하)
+        </span>
+        {imageUrl && (
+          <>
+            {/* eslint-disable-next-line @next/next/no-img-element -- Supabase Storage 공개 URL, 관리자만 보는 화면 */}
+            <img
+              src={imageUrl}
+              alt=""
+              className="max-h-64 self-start rounded-lg border border-gray-700"
+            />
+            <label className="flex items-center gap-2 text-xs text-gray-400">
+              <input type="checkbox" name={`${prefix}_image_remove`} className="accent-[#36D9D0]" />
+              사진 삭제
+            </label>
+          </>
+        )}
+        <input
+          type="file"
+          name={`${prefix}_image`}
+          accept="image/*"
+          className="text-xs text-gray-400"
+        />
+      </div>
+    </div>
+  );
+}
+
 export default async function JournalAdminPage() {
   // 페이지를 열 때마다 Bybit 열린 포지션과 맞춰서, 새로 진입한 포지션이 바로 항목으로 생긴다.
   await syncTradeJournal();
-  const entries = await getJournalEntries();
+  await syncClosedTradesToJournal();
+  const storage = getSupabase().storage.from("founder_journal");
+  const [entries, snapshots] = await Promise.all([getJournalEntries(), getBalanceSnapshots()]);
 
   return (
     <div className="mx-auto flex max-w-3xl flex-col gap-4">
       <div>
         <h1 className="text-lg font-bold text-gray-900 dark:text-gray-100">매매일지</h1>
         <p className="mt-1 text-xs text-gray-400">
-          진입하면 날짜·종목·포지션·비중이 자동 기록됨 (이 페이지를 열 때와 6시간마다 Bybit와
-          동기화). 그 사이에 열었다 닫은 짧은 포지션은 기록되지 않음.
+          진입하면 날짜·종목·포지션·진입 비중(증거금 ÷ 그날 첫 총자산 스냅샷)이 자동 기록됨 (이
+          페이지를 열 때와 6시간마다 Bybit와 동기화). 그 사이에 열었다 닫은 짧은 포지션은 Bybit 청산
+          기록·체결 내역으로 나중에 채워지고, 종료된 항목에는 실현손익(USDT)이 붙음.
         </p>
       </div>
 
@@ -42,12 +120,15 @@ export default async function JournalAdminPage() {
 
       {entries.map((entry) => {
         const isLong = entry.direction === "Long";
+        const dayEquity = findDayStartEquity(snapshots, entry.opened_at);
+        const weightPercent =
+          entry.margin !== null && dayEquity ? (entry.margin / dayEquity) * 100 : null;
         const needsExitReason = entry.closed_at !== null && !entry.exit_reason;
         return (
           <form
             key={entry.id}
             action={saveJournalReasons.bind(null, entry.id)}
-            className="flex flex-col gap-3 rounded-2xl panel p-5"
+            className="panel flex flex-col gap-3 rounded-2xl p-5"
           >
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-baseline gap-2">
@@ -60,6 +141,14 @@ export default async function JournalAdminPage() {
                 <span className="text-sm text-gray-600 dark:text-gray-300">
                   {entry.position_value.toLocaleString("en-US", { maximumFractionDigits: 2 })} USDT
                 </span>
+                {entry.realized_pnl !== null && (
+                  <span
+                    className={`text-sm font-bold ${entry.realized_pnl >= 0 ? "text-red-500" : "text-blue-500"}`}
+                  >
+                    {entry.realized_pnl > 0 ? "+" : ""}
+                    {entry.realized_pnl.toLocaleString("en-US", { maximumFractionDigits: 2 })} USDT
+                  </span>
+                )}
               </div>
               <span
                 className={`rounded-full px-2 py-0.5 text-xs font-semibold ${
@@ -72,8 +161,10 @@ export default async function JournalAdminPage() {
               </span>
             </div>
             <p className="-mt-2 text-xs text-gray-400">
-              진입 {formatKst(entry.opened_at)}
-              {entry.closed_at && ` · 종료 확인 ${formatKst(entry.closed_at)}`}
+              진입 {formatKst(entry.opened_at)} · 비중{" "}
+              {weightPercent === null ? "—" : `${weightPercent.toFixed(1)}%`}
+              {entry.closed_at &&
+                ` · ${entry.realized_pnl === null ? "종료 확인" : "종료"} ${formatKst(entry.closed_at)}`}
             </p>
 
             <label className="flex flex-col gap-1">
@@ -87,6 +178,13 @@ export default async function JournalAdminPage() {
                 className={INPUT_CLASS}
               />
             </label>
+            <EmotionAndImage
+              prefix="entry"
+              emotions={entry.entry_emotions}
+              imageUrl={
+                entry.entry_image ? storage.getPublicUrl(entry.entry_image).data.publicUrl : null
+              }
+            />
             <label className="flex flex-col gap-1">
               <span
                 className={`text-xs font-medium ${needsExitReason ? "text-red-500" : "text-gray-500 dark:text-gray-400"}`}
@@ -100,6 +198,14 @@ export default async function JournalAdminPage() {
                 className={INPUT_CLASS}
               />
             </label>
+
+            <EmotionAndImage
+              prefix="exit"
+              emotions={entry.exit_emotions}
+              imageUrl={
+                entry.exit_image ? storage.getPublicUrl(entry.exit_image).data.publicUrl : null
+              }
+            />
 
             <button
               type="submit"
