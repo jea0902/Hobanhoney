@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import Navbar from "@/components/home/Navbar";
 import Footer from "@/components/home/Footer";
@@ -9,6 +10,16 @@ import RankerGrid from "@/components/rankers/RankerGrid";
 export const dynamic = "force-static";
 export const revalidate = 60;
 
+const title = "비트코인 고래 포지션 · 코인 랭커 실시간 포지션 | 호반꿀";
+const description =
+  "Hyperliquid PNL 리더보드 상위 고래 트레이더들의 비트코인·코인 실시간 포지션(롱/숏·진입가)을 모아 보여줌.";
+
+export const metadata: Metadata = {
+  title,
+  description,
+  openGraph: { title, description, siteName: "호반꿀", locale: "ko_KR", type: "website" },
+};
+
 export default function RankersPage() {
   return (
     <div className="min-h-screen pb-14 lg:pb-0 lg:pl-56">
@@ -17,8 +28,8 @@ export default function RankersPage() {
 
       <section className="px-6 py-10">
         <div className="mx-auto max-w-6xl">
-          <h1 className="mb-1 text-lg font-bold text-brand-gold glow-gold">
-            실시간 랭커 포지션
+          <h1 className="glow-gold mb-1 text-lg font-bold text-brand-gold">
+            비트코인 고래 실시간 포지션
           </h1>
           <p className="mb-4 text-sm text-gray-400">
             Hyperliquid에서 활동 중인 PNL 리더보드 TOP 20 안에 드는 고래 트레이더들의 실시간 포지션
