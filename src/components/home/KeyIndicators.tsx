@@ -149,7 +149,7 @@ export default async function KeyIndicators() {
 
   return (
     <div>
-      <h2 className="mb-3 text-lg font-bold text-brand-gold">주요 지표</h2>
+      <h2 className="mb-3 text-lg font-bold text-brand-gold glow-gold">주요 지표</h2>
       <div className="flex flex-col gap-4">
         {groups.map((group) => (
           <div key={group.title}>

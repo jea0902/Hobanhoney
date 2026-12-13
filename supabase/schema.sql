@@ -379,3 +379,20 @@ create table if not exists holder_coin_daily (
 );
 
 alter table holder_coin_daily enable row level security;
+
+-- ===== 매매일지 짧은 포지션 메우기 (TODO 47 B1b) =====
+-- 청산 기록(closed_trades)의 진입 시각. Bybit closed-pnl 응답에는 진입 시각이 없어서(createdTime은 청산 주문이 만들어진 시각)
+-- 체결 내역(execution/list)에서 "포지션을 처음 연 체결"의 시각을 찾아 채운다. 모르면 null.
+alter table closed_trades add column if not exists opened_at timestamptz;
+
+-- 종료된 포지션의 실현손익(USDT, 부분청산 합산). 청산 기록과 맞춰지기 전에는 null.
+alter table trade_journal add column if not exists realized_pnl numeric;
+
+-- 매매일지 진입 비중(증거금 ÷ 그날 총자산)용 증거금 (TODO 47 B2)
+alter table trade_journal add column if not exists margin numeric;
+
+-- 매매일지 감정(이름+강도 %)과 사진(Storage 버킷 founder_journal 안의 경로) (TODO 47 B3)
+alter table trade_journal add column if not exists entry_emotions jsonb;
+alter table trade_journal add column if not exists exit_emotions jsonb;
+alter table trade_journal add column if not exists entry_image text;
+alter table trade_journal add column if not exists exit_image text;

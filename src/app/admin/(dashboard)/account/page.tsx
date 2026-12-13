@@ -1,13 +1,19 @@
 import AutoRefresh from "@/components/AutoRefresh";
 import BalanceChart from "@/components/founder/BalanceChart";
 import MonthlyPerformance from "@/components/founder/MonthlyPerformance";
+import RecentVsAllChart from "@/components/founder/RecentVsAllChart";
 import { getOwnerBalance, getOwnerPositions } from "@/lib/bybitPrivate";
 import type { OwnerPosition } from "@/lib/bybitPrivate";
 import { getBalanceSnapshots } from "@/lib/balanceSnapshots";
 import { getCashFlows } from "@/lib/cashFlows";
-import { getMonthlyPnl, getWinRateStats } from "@/lib/closedTrades";
+import { getMonthlyPnl, getPerformanceStats, getWinRateStats } from "@/lib/closedTrades";
+import type { PerformanceSummary } from "@/lib/closedTrades";
+import { getJournalEntries } from "@/lib/tradeJournal";
 import { getUsdtKrwRate } from "@/lib/bithumb";
 import { displaySymbol } from "@/lib/symbol";
+import { getSupabase } from "@/lib/supabase";
+import NoteSection from "./NoteSection";
+import type { NoteRow } from "./NoteSection";
 
 export const dynamic = "force-dynamic";
 
@@ -26,19 +32,34 @@ function formatKrw(usd: number, rate: number) {
   return `${sign}${Math.round(usd * rate).toLocaleString("ko-KR")}원`;
 }
 
-// 운영자 계좌(잔액·월별 성과·열린 포지션 상세). 예전 /founder 페이지를 관리자 전용으로 옮긴 것 (2026-10-31).
+// 운영자 매매 대시보드(매매원칙·계좌·열린 포지션·잔액 추이·성과 분석). 예전 /founder 페이지를 관리자 전용으로 옮긴 것 (2026-10-31),
+// 이름을 "운영자 계좌"에서 바꾸고 순서를 재배치함 (2026-12, TODO 47 A3). 주소는 /admin/account 그대로.
 // 누구나 보는 운영자 기록(승률·종료 포지션)은 /traders/다크페페.
 export default async function AdminAccountPage() {
-  const [balance, positions, snapshots, cashFlows, winRateStats, monthlyPnl, krwRate] =
-    await Promise.all([
-      getOwnerBalance(),
-      getOwnerPositions(),
-      getBalanceSnapshots(),
-      getCashFlows(),
-      getWinRateStats(),
-      getMonthlyPnl(),
-      getUsdtKrwRate(),
-    ]);
+  const [
+    balance,
+    positions,
+    snapshots,
+    cashFlows,
+    winRateStats,
+    monthlyPnl,
+    performance,
+    journalEntries,
+    krwRate,
+    notesResult,
+  ] = await Promise.all([
+    getOwnerBalance(),
+    getOwnerPositions(),
+    getBalanceSnapshots(),
+    getCashFlows(),
+    getWinRateStats(),
+    getMonthlyPnl(),
+    getPerformanceStats(),
+    getJournalEntries(),
+    getUsdtKrwRate(),
+    getSupabase().from("founder_notes").select("id, kind, content").order("created_at"),
+  ]);
+  const notes = (notesResult.data ?? []) as NoteRow[];
   // null(SL 여부를 알 수 없음)은 경고하지 않는다.
   const positionsWithoutStopLoss = (positions ?? []).filter(
     (position) => position.hasStopLoss === false,
@@ -47,7 +68,7 @@ export default async function AdminAccountPage() {
   return (
     <div className="mx-auto max-w-6xl">
       <AutoRefresh intervalMs={10000} />
-      <h1 className="mb-4 text-lg font-bold text-gray-900 dark:text-gray-100">운영자 계좌</h1>
+      <h1 className="glow-gold mb-4 text-lg font-bold text-brand-gold">운영자 매매 대시보드</h1>
 
       {positions === null && (
         // Bybit 조회가 실패하면 열린 포지션이 없는 것처럼 보이지 않게 따로 알린다.
@@ -68,7 +89,20 @@ export default async function AdminAccountPage() {
         </div>
       )}
 
-      <div className="mb-6 grid grid-cols-2 gap-4 sm:grid-cols-4">
+      <NoteSection
+        kind="principle"
+        title="매매원칙"
+        subtitle="리스크 관리는 의지가 아니라 구조적으로 설계"
+        notes={notes.filter((note) => note.kind === "principle")}
+      />
+      <NoteSection
+        kind="strategy"
+        title="전략"
+        notes={notes.filter((note) => note.kind === "strategy")}
+      />
+
+      <h2 className="glow-gold mb-3 text-base font-bold text-brand-gold">운영자 계좌</h2>
+      <div className="mb-6 grid grid-cols-2 gap-4 sm:grid-cols-3">
         <StatCard
           label="총자산"
           value={
@@ -97,46 +131,10 @@ export default async function AdminAccountPage() {
           }
         />
         <StatCard label="열린 포지션" value={String(positions?.length ?? 0)} />
-        <StatCard
-          label="누적 승률"
-          value={winRateStats.winRate === null ? "—" : `${winRateStats.winRate.toFixed(0)}%`}
-          sub={
-            winRateStats.total > 0
-              ? `(${winRateStats.wins}승 ${winRateStats.draws}무 ${winRateStats.losses}패)`
-              : undefined
-          }
-          color={
-            winRateStats.winRate === null
-              ? undefined
-              : winRateStats.winRate >= 50
-                ? "text-red-500"
-                : "text-blue-500"
-          }
-          footnote={
-            winRateStats.long.total > 0 || winRateStats.short.total > 0
-              ? `롱 ${winRateStats.long.winRate === null ? "—" : winRateStats.long.winRate.toFixed(0) + "%"} · 숏 ${winRateStats.short.winRate === null ? "—" : winRateStats.short.winRate.toFixed(0) + "%"}`
-              : undefined
-          }
-        />
       </div>
 
       <div className="mb-6 flex flex-col gap-3">
-        <h2 className="text-sm font-bold text-gray-900 dark:text-gray-100">잔액 추이</h2>
-        <BalanceChart snapshots={snapshots} cashFlows={cashFlows} />
-      </div>
-
-      <div className="mb-6 flex flex-col gap-3">
-        <div>
-          <h2 className="text-sm font-bold text-gray-900 dark:text-gray-100">월별 성과</h2>
-          <p className="mt-1 text-xs text-gray-400">
-            실현손익 기준 · 시드 = 월초 자산 + 그 달 입금 (USDT)
-          </p>
-        </div>
-        <MonthlyPerformance monthlyPnl={monthlyPnl} cashFlows={cashFlows} snapshots={snapshots} />
-      </div>
-
-      <div className="mb-6 flex flex-col gap-3">
-        <h2 className="text-sm font-bold text-gray-900 dark:text-gray-100">실시간 포지션</h2>
+        <h2 className="glow-gold text-base font-bold text-brand-gold">실시간 포지션</h2>
         {!positions || positions.length === 0 ? (
           <p className="rounded-2xl border border-dashed border-gray-300 bg-white p-6 text-center text-sm text-gray-400 dark:border-gray-700 dark:bg-gray-900">
             지금 열린 포지션 없음
@@ -149,7 +147,151 @@ export default async function AdminAccountPage() {
           </div>
         )}
       </div>
+      <div className="mb-6 flex flex-col gap-3">
+        <h2 className="glow-gold text-base font-bold text-brand-gold">잔액 추이</h2>
+        <BalanceChart snapshots={snapshots} cashFlows={cashFlows} />
+      </div>
+
+      <h2 className="glow-gold mb-3 text-base font-bold text-brand-gold">성과 분석</h2>
+      <div className="mb-4 grid grid-cols-2 gap-4 sm:grid-cols-3">
+        <StatCard
+          label="롱 승률"
+          value={winRateText(winRateStats.long.winRate)}
+          sub={recordText(winRateStats.long)}
+          color={winRateColor(winRateStats.long.winRate)}
+        />
+        <StatCard
+          label="숏 승률"
+          value={winRateText(winRateStats.short.winRate)}
+          sub={recordText(winRateStats.short)}
+          color={winRateColor(winRateStats.short.winRate)}
+        />
+        <StatCard
+          label="총 실현손익"
+          value={`${formatUsd(performance.all.totalPnl)} USDT`}
+          sub={krwRate ? `(${formatKrw(performance.all.totalPnl, krwRate)})` : undefined}
+          color={performance.all.totalPnl >= 0 ? "text-red-500" : "text-blue-500"}
+        />
+        <StatCard
+          label="평균 이익"
+          value={
+            performance.all.avgProfit === null
+              ? "—"
+              : `${formatUsd(performance.all.avgProfit)} USDT`
+          }
+          color="text-red-500"
+        />
+        <StatCard
+          label="평균 손실"
+          value={
+            performance.all.avgLoss === null ? "—" : `${formatUsd(performance.all.avgLoss)} USDT`
+          }
+          color="text-blue-500"
+        />
+        <StatCard
+          label="누적 손익비"
+          value={
+            performance.all.profitFactor === null ? "—" : performance.all.profitFactor.toFixed(2)
+          }
+          footnote={`총이익 ${formatUsd(performance.all.totalProfit)} / 총손실 ${formatUsd(performance.all.totalLoss)}`}
+        />
+      </div>
+      <TargetPanel summary={performance.all} />
+      <div className="mb-6">
+        <RecentVsAllChart recent={performance.recent} all={performance.all} />
+      </div>
+
+      <div className="mb-6 flex flex-col gap-3">
+        <div>
+          <h2 className="text-sm font-bold text-gray-900 dark:text-gray-100">월별 성과</h2>
+          <p className="mt-1 text-xs text-gray-400">
+            실현손익 기준 · 시드 = 월초 자산 + 그 달 입금 (USDT)
+          </p>
+        </div>
+        <MonthlyPerformance
+          monthlyPnl={monthlyPnl}
+          cashFlows={cashFlows}
+          snapshots={snapshots}
+          journalEntries={journalEntries}
+        />
+      </div>
     </div>
+  );
+}
+
+function winRateText(winRate: number | null) {
+  return winRate === null ? "—" : `${winRate.toFixed(0)}%`;
+}
+
+function winRateColor(winRate: number | null) {
+  if (winRate === null) return undefined;
+  return winRate >= 50 ? "text-red-500" : "text-blue-500";
+}
+
+function recordText(stats: { total: number; wins: number; draws: number; losses: number }) {
+  return stats.total > 0 ? `(${stats.wins}승 ${stats.draws}무 ${stats.losses}패)` : undefined;
+}
+
+const TARGET_PROFIT_FACTOR = 2;
+
+// 지금 평균 이익·손실 크기가 그대로라고 가정하고, 누적 손익비가 목표(2)가 되려면 무엇이 더 필요한지 보여준다.
+// 이익/손실 구분은 손익 부호 기준이라 위쪽 승/무/패 승률과 기준이 다르다.
+function TargetPanel({ summary }: { summary: PerformanceSummary }) {
+  const { avgProfit, avgLoss, profitFactor, totalProfit, totalLoss, profitTrades, trades } =
+    summary;
+  const lossSize = avgLoss === null ? null : -avgLoss;
+  // 필요 승률 = 2 × 평균손실 ÷ (평균이익 + 2 × 평균손실)
+  const requiredWinRate =
+    avgProfit === null || lossSize === null
+      ? null
+      : ((TARGET_PROFIT_FACTOR * lossSize) / (avgProfit + TARGET_PROFIT_FACTOR * lossSize)) * 100;
+  const currentWinRate = trades > 0 ? (profitTrades / trades) * 100 : null;
+  // 필요 추가 이익 = 2 × 총손실 − 총이익
+  const extraProfit = TARGET_PROFIT_FACTOR * -totalLoss - totalProfit;
+  const progress = profitFactor === null ? 0 : Math.min(profitFactor / TARGET_PROFIT_FACTOR, 1);
+
+  return (
+    <section className="panel mb-6 rounded-2xl p-4 sm:p-5">
+      <h3 className="text-sm font-bold text-gray-900 dark:text-gray-100">
+        목표 손익비 {TARGET_PROFIT_FACTOR}
+      </h3>
+
+      <div className="mt-3">
+        <div className="flex items-baseline justify-between text-sm">
+          <span className="text-gray-400">현재 누적 손익비</span>
+          <span className="font-bold text-gray-900 dark:text-gray-100">
+            {profitFactor === null ? "—" : profitFactor.toFixed(2)} /{" "}
+            {TARGET_PROFIT_FACTOR.toFixed(2)}
+          </span>
+        </div>
+        <div className="mt-2 h-2 overflow-hidden rounded-full bg-gray-800">
+          <div className="h-full bg-brand-cyan" style={{ width: `${progress * 100}%` }} />
+        </div>
+      </div>
+
+      <dl className="mt-4 grid gap-3 text-sm sm:grid-cols-2">
+        <div>
+          <dt className="text-xs text-gray-400">필요 승률 (이익 거래 비율)</dt>
+          <dd className="mt-1 font-bold text-gray-900 dark:text-gray-100">
+            {requiredWinRate === null ? "—" : `${requiredWinRate.toFixed(0)}%`}
+            <span className="ml-2 font-normal text-gray-400">
+              현재 {currentWinRate === null ? "—" : `${currentWinRate.toFixed(0)}%`}
+            </span>
+          </dd>
+        </div>
+        <div>
+          <dt className="text-xs text-gray-400">필요 추가 이익</dt>
+          <dd className="mt-1 font-bold text-gray-900 dark:text-gray-100">
+            {trades === 0 ? "—" : extraProfit <= 0 ? "달성" : `${formatUsd(extraProfit)} USDT`}
+          </dd>
+        </div>
+      </dl>
+
+      <p className="mt-3 text-xs text-gray-500">
+        지금 평균 이익·손실 크기가 유지된다고 가정한 값. 이익/손실은 손익 부호 기준이라 승/무/패
+        승률과 다름.
+      </p>
+    </section>
   );
 }
 
@@ -167,7 +309,7 @@ function StatCard({
   footnote?: string;
 }) {
   return (
-    <div className="rounded-2xl panel p-4">
+    <div className="panel rounded-2xl p-4">
       <p className="text-xs text-gray-400">{label}</p>
       <p className={`mt-2 text-xl font-extrabold ${color ?? "text-gray-900 dark:text-gray-100"}`}>
         {value}
@@ -185,8 +327,8 @@ function PositionCard({ position, krwRate }: { position: OwnerPosition; krwRate:
 
   return (
     <div
-      className={`rounded-2xl border bg-white p-4 shadow-sm dark:bg-gray-900 ${
-        noStopLoss ? "border-2 border-red-500" : "border-gray-100 dark:border-gray-800"
+      className={`rounded-2xl p-4 ${
+        noStopLoss ? "border-2 border-red-500 bg-red-950/40" : "panel"
       }`}
     >
       <span className="text-base font-semibold text-gray-900 dark:text-gray-100 sm:text-lg">

@@ -12,9 +12,10 @@ interface Tile {
   isOpen?: boolean | null; // 주식 지수만
 }
 
+// 배경 도시 이미지가 비치지 않게 빨강/파랑 반투명(10/20/35%)을 배경색 위에서 섞은 불투명 색으로 둠.
 const LEVEL_CLASSES = {
-  up: ["bg-gray-900", "bg-red-500/10", "bg-red-500/20", "bg-red-500/35"],
-  down: ["bg-gray-900", "bg-blue-500/10", "bg-blue-500/20", "bg-blue-500/35"],
+  up: ["bg-gray-900", "bg-[#1F131C]", "bg-[#361823]", "bg-[#592027]"],
+  down: ["bg-gray-900", "bg-[#0D192E]", "bg-[#12223D]", "bg-[#1A3666]"],
 };
 
 // 등락 폭이 클수록 진하게. 글을 읽지 않아도 오늘 어느 쪽으로 쏠렸는지 색으로 보이게 한다.

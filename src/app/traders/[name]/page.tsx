@@ -107,7 +107,7 @@ export default async function TraderPage({ params }: { params: { name: string } 
   const open = mainOpenPosition(rows);
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-white via-indigo-50/40 to-indigo-50 pb-14 dark:from-gray-950 dark:via-gray-950 dark:to-gray-900 lg:pb-0 lg:pl-56">
+    <div className="min-h-screen pb-14 lg:pb-0 lg:pl-56">
       <Navbar />
 
       <section className="px-6 py-10">
@@ -118,7 +118,7 @@ export default async function TraderPage({ params }: { params: { name: string } 
               <img src={image} alt={name} className="h-16 w-16 rounded-full object-cover" />
             )}
             <div>
-              <h1 className="text-2xl font-extrabold text-brand-gold">
+              <h1 className="text-2xl font-extrabold text-brand-gold glow-gold">
                 {name} 실시간 포지션
               </h1>
               <p className="mt-1 text-sm text-gray-400">

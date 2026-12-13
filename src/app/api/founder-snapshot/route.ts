@@ -1,12 +1,21 @@
 import { NextResponse } from "next/server";
-import { getOwnerBalance, getDeposits, getWithdrawals, getClosedPnl } from "@/lib/bybitPrivate";
-import type { CashFlowRecord, ClosedTradeRecord } from "@/lib/bybitPrivate";
+import {
+  getOwnerBalance,
+  getDeposits,
+  getWithdrawals,
+  getClosedPnl,
+  getExecutions,
+} from "@/lib/bybitPrivate";
+import type { CashFlowRecord, ClosedTradeRecord, ExecutionRecord } from "@/lib/bybitPrivate";
 import { getLastSnapshotAt, recordBalanceSnapshot } from "@/lib/balanceSnapshots";
 import { upsertCashFlows } from "@/lib/cashFlows";
-import { upsertClosedTrades } from "@/lib/closedTrades";
-import { syncTradeJournal } from "@/lib/tradeJournal";
+import { saveOpenedAt, upsertClosedTrades } from "@/lib/closedTrades";
+import { findPositionEpisodes } from "@/lib/positionEpisodes";
+import { syncClosedTradesToJournal, syncTradeJournal } from "@/lib/tradeJournal";
 
 const DAY = 24 * 60 * 60 * 1000;
+// 청산 조회 시작 전에 연 포지션의 진입 시각도 찾으려고 체결 내역은 그만큼 더 거슬러 올라가 본다.
+const EXECUTION_LOOKBACK = 14 * DAY;
 
 // 외부 스케줄러(GitHub Actions)가 6시간마다 호출해서 잔액 스냅샷 + 입출금 + 청산 거래 내역을 쌓고,
 // 관리자 매매일지 페이지를 안 열어도 매매일지가 Bybit 포지션을 따라가게 동기화한다.
@@ -47,11 +56,23 @@ export async function POST(request: Request) {
     ]);
     cashFlows.push(...(deposits ?? []), ...(withdrawals ?? []));
   }
-  await Promise.all([
-    upsertCashFlows(cashFlows),
-    upsertClosedTrades(closedTrades),
-    syncTradeJournal(),
-  ]);
+  await Promise.all([upsertCashFlows(cashFlows), upsertClosedTrades(closedTrades)]);
+
+  // 청산 기록 → 진입 시각(체결 내역) → 매매일지 순서로 이어서 한다 (앞 단계 결과를 뒤 단계가 읽는다).
+  // 체결 내역을 일부라도 못 받으면 포지션 구간이 틀어지므로 진입 시각 채우기는 건너뛴다.
+  const executions: ExecutionRecord[] = [];
+  let executionsComplete = true;
+  for (let start = since - EXECUTION_LOOKBACK; start < now; start += 7 * DAY) {
+    const part = await getExecutions(start, Math.min(start + 7 * DAY, now));
+    if (!part) {
+      executionsComplete = false;
+      break;
+    }
+    executions.push(...part);
+  }
+  if (executionsComplete) await saveOpenedAt(closedTrades, findPositionEpisodes(executions));
+  await syncTradeJournal();
+  await syncClosedTradesToJournal();
 
   return NextResponse.json({
     ok: true,

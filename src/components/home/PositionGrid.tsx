@@ -114,7 +114,7 @@ export default async function PositionGrid() {
         <HorizontalScrollArrows>
           <table className="w-full min-w-[720px] border-collapse">
             <thead>
-              <tr className="border-b border-brand-cyan/20">
+              <tr className="border-b border-brand-cyan/20 bg-brand-cyan/5">
                 {TABLE_HEADERS.map((header, index) => (
                   <th
                     key={header}
@@ -152,7 +152,7 @@ function ConsensusBar({ longCount, shortCount }: { longCount: number; shortCount
     longCount === shortCount ? "반반이라 판단 보류" : longCount > shortCount ? "숏?" : "롱?";
 
   return (
-    <div className="mb-4 rounded-2xl panel p-4">
+    <div className="mb-4 rounded-2xl panel panel-gold p-4">
       <div className="flex items-baseline justify-between gap-2">
         <p className="text-sm font-bold text-gray-900 dark:text-gray-100">인간지표 컨센서스</p>
         <p className="text-xs text-gray-400">반대로 가면 {reverse}</p>

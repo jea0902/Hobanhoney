@@ -341,3 +341,62 @@ export async function getClosedPnl(
     return null;
   }
 }
+
+export interface ExecutionRecord {
+  symbol: string;
+  side: "Buy" | "Sell";
+  qty: number;
+  // 이 체결 중 기존 포지션을 줄이는 데 쓰인 수량. 0이면 순수하게 포지션을 여는(늘리는) 체결.
+  closedSize: number;
+  time: number;
+}
+
+interface RawExecution {
+  symbol: string;
+  side: "Buy" | "Sell";
+  execQty: string;
+  closedSize: string;
+  execTime: string;
+  execType: string;
+}
+
+// 체결 내역. closed-pnl 응답에는 진입 시각이 없어서(createdTime은 청산 주문이 만들어진 시각이라 진입 시각과 다를 수 있음,
+// TODO 47 B1a) 여기서 "포지션을 여는 체결"의 시각을 찾는다. 조회 구간은 최대 7일(Bybit 제약).
+// 강제청산(BustTrade)·ADL도 포지션을 줄이므로 펀딩만 빼고 모두 가져온다.
+export async function getExecutions(
+  startTime: number,
+  endTime: number,
+): Promise<ExecutionRecord[] | null> {
+  try {
+    const rows: RawExecution[] = [];
+    let cursor = "";
+    for (let i = 0; i < 50; i++) {
+      const params: Record<string, string> = {
+        category: "linear",
+        startTime: String(startTime),
+        endTime: String(endTime),
+        limit: "100",
+      };
+      if (cursor) params.cursor = cursor;
+      const json = await signedGet("/v5/execution/list", params);
+      // 일부만 받은 채로 진행하면 포지션 구간이 틀어지므로, 한 번이라도 실패하면 전체를 실패로 본다.
+      if (json?.retCode !== 0) return null;
+      const page = (json?.result?.list ?? []) as RawExecution[];
+      rows.push(...page);
+      cursor = json?.result?.nextPageCursor ?? "";
+      if (!cursor || page.length === 0) break;
+    }
+    return rows
+      .filter((row) => row.execType !== "Funding" && Number(row.execQty) > 0)
+      .map((row) => ({
+        symbol: row.symbol,
+        side: row.side,
+        qty: Number(row.execQty),
+        closedSize: Number(row.closedSize),
+        time: Number(row.execTime),
+      }));
+  } catch (error) {
+    logEvent("error", "bybit_private", "체결 내역 조회 중 예외 발생", String(error));
+    return null;
+  }
+}

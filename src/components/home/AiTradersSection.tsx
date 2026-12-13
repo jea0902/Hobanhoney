@@ -52,14 +52,14 @@ const STYLES: Record<
   { card: string; emblem: "md" | "sm"; name: string; rate: string; chart: string }
 > = {
   featured: {
-    card: "border-brand-gold/50 bg-gradient-to-br from-brand-gold/15 via-gray-900 to-gray-900 p-4 sm:p-5",
+    card: "panel panel-gold bg-gradient-to-br from-brand-gold/15 via-gray-900 to-gray-900 p-4 sm:p-5",
     emblem: "sm",
     name: "text-lg",
     rate: "text-xl",
     chart: "h-10",
   },
   large: {
-    card: "border-brand-cyan/40 bg-gradient-to-br from-brand-cyan/10 via-gray-900 to-gray-900 p-4 sm:p-5",
+    card: "panel bg-gradient-to-br from-brand-cyan/10 via-gray-900 to-gray-900 p-4 sm:p-5",
     emblem: "sm",
     name: "text-lg",
     rate: "text-xl",
@@ -144,7 +144,7 @@ export default async function AiTradersSection() {
   return (
     <section className="px-6 py-6">
       <div className="mx-auto max-w-6xl xl:max-w-none">
-        <h2 className="mb-3 flex items-center gap-2 text-base font-bold text-brand-gold sm:text-lg">
+        <h2 className="mb-3 flex items-center gap-2 text-base font-bold text-brand-gold glow-gold sm:text-lg">
           <span className="h-2 w-2 shrink-0 rounded-full bg-brand-cyan" />
           AI 트레이더
           <span className="text-xs font-medium text-gray-400 sm:text-sm">
