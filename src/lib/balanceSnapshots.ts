@@ -33,7 +33,7 @@ export async function getLastSnapshotAt(): Promise<number | null> {
   return data?.[0] ? Date.parse(data[0].recorded_at) : null;
 }
 
-function kstDate(iso: string) {
+export function kstDate(iso: string) {
   return new Date(Date.parse(iso) + 9 * 60 * 60 * 1000).toISOString().slice(0, 10);
 }
 
