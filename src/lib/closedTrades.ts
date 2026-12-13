@@ -154,6 +154,59 @@ export async function getClosedPositions(): Promise<ClosedPosition[]> {
     .sort((a, b) => b.closedAt.localeCompare(a.closedAt));
 }
 
+export interface PerformanceSummary {
+  trades: number;
+  winRate: number | null;
+  totalProfit: number;
+  // 음수 합계.
+  totalLoss: number;
+  totalPnl: number;
+  // 이익 거래가 없으면 null.
+  avgProfit: number | null;
+  // 손실 거래가 없으면 null. 음수.
+  avgLoss: number | null;
+  // 총이익 ÷ |총손실|. 손실이 없으면 null.
+  profitFactor: number | null;
+}
+
+// 이익/손실 구분은 월별 성과(getMonthlyPnl)와 같이 손익 부호 기준 (승/무/패와는 별개).
+function summarize(trades: GroupedTrade[]): PerformanceSummary {
+  const profits = trades.filter((trade) => trade.pnl > 0).map((trade) => trade.pnl);
+  const losses = trades.filter((trade) => trade.pnl <= 0).map((trade) => trade.pnl);
+  const sum = (values: number[]) => values.reduce((total, value) => total + value, 0);
+  const totalProfit = sum(profits);
+  const totalLoss = sum(losses);
+  const results = trades.map(getTradeResult);
+
+  return {
+    trades: trades.length,
+    winRate: toStats(results).winRate,
+    totalProfit,
+    totalLoss,
+    totalPnl: totalProfit + totalLoss,
+    avgProfit: profits.length > 0 ? totalProfit / profits.length : null,
+    avgLoss: losses.length > 0 ? totalLoss / losses.length : null,
+    profitFactor: totalLoss < 0 ? totalProfit / -totalLoss : null,
+  };
+}
+
+const RECENT_TRADE_COUNT = 20;
+
+// 전체와 최근 20거래(마지막 청산 시각 기준)의 성과 요약.
+export async function getPerformanceStats() {
+  const supabase = getSupabase();
+  const { data } = await supabase
+    .from("closed_trades")
+    .select("closed_pnl, direction, symbol, avg_entry_price, entry_value, leverage, closed_at");
+  const trades = groupIntoTrades((data ?? []) as ClosedTradeRow[]).sort((a, b) =>
+    a.lastClosedAt.localeCompare(b.lastClosedAt),
+  );
+  return {
+    all: summarize(trades),
+    recent: summarize(trades.slice(-RECENT_TRADE_COUNT)),
+  };
+}
+
 // 월 구분은 한국시간 기준. "2026-04" 형태.
 export function toKstMonth(iso: string) {
   return new Date(new Date(iso).getTime() + 9 * 60 * 60 * 1000).toISOString().slice(0, 7);
