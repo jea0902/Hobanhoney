@@ -10,6 +10,8 @@ export interface JournalEntry {
   symbol: string;
   direction: Direction;
   position_value: number;
+  // 증거금(USDT). 진입 비중 = 증거금 ÷ 그날 총자산. 청산 기록과 맞춰지기 전의 옛 항목은 null.
+  margin: number | null;
   opened_at: string;
   closed_at: string | null;
   entry_reason: string | null;
@@ -39,13 +41,14 @@ export async function syncTradeJournal() {
     if (entry) {
       await supabase
         .from("trade_journal")
-        .update({ position_value: position.positionValue })
+        .update({ position_value: position.positionValue, margin: position.margin })
         .eq("id", entry.id);
     } else {
       const { error } = await supabase.from("trade_journal").insert({
         symbol: position.symbol,
         direction: position.direction,
         position_value: position.positionValue,
+        margin: position.margin,
         opened_at: position.openedAt,
       });
       if (error) logEvent("error", "trade_journal", "매매일지 항목 생성 실패", error.message);
@@ -87,10 +90,10 @@ export async function syncClosedTradesToJournal() {
 
   const { data: entryRows } = await supabase
     .from("trade_journal")
-    .select("id, symbol, direction, opened_at, closed_at, realized_pnl");
+    .select("id, symbol, direction, opened_at, closed_at, realized_pnl, margin");
   const entries = (entryRows ?? []) as Pick<
     JournalEntry,
-    "id" | "symbol" | "direction" | "opened_at" | "closed_at" | "realized_pnl"
+    "id" | "symbol" | "direction" | "opened_at" | "closed_at" | "realized_pnl" | "margin"
   >[];
 
   for (const position of positions) {
@@ -106,6 +109,7 @@ export async function syncClosedTradesToJournal() {
         symbol: position.symbol,
         direction: position.direction,
         position_value: position.entryValue,
+        margin: position.margin > 0 ? position.margin : null,
         opened_at: position.openedAt,
         closed_at: position.lastClosedAt,
         realized_pnl: position.pnl,
@@ -119,10 +123,17 @@ export async function syncClosedTradesToJournal() {
     const pnlChanged =
       entry.realized_pnl === null || Math.abs(Number(entry.realized_pnl) - position.pnl) > 1e-9;
     const closedChanged = Date.parse(entry.closed_at) !== Date.parse(position.lastClosedAt);
-    if (pnlChanged || closedChanged) {
+    const marginChanged =
+      position.margin > 0 &&
+      (entry.margin === null || Math.abs(Number(entry.margin) - position.margin) > 1e-9);
+    if (pnlChanged || closedChanged || marginChanged) {
       await supabase
         .from("trade_journal")
-        .update({ closed_at: position.lastClosedAt, realized_pnl: position.pnl })
+        .update({
+          closed_at: position.lastClosedAt,
+          realized_pnl: position.pnl,
+          ...(position.margin > 0 && { margin: position.margin }),
+        })
         .eq("id", entry.id);
     }
   }
@@ -132,12 +143,13 @@ export async function getJournalEntries(): Promise<JournalEntry[]> {
   const { data } = await getSupabase()
     .from("trade_journal")
     .select(
-      "id, symbol, direction, position_value, opened_at, closed_at, entry_reason, exit_reason, realized_pnl",
+      "id, symbol, direction, position_value, margin, opened_at, closed_at, entry_reason, exit_reason, realized_pnl",
     )
     .order("opened_at", { ascending: false });
   return ((data ?? []) as JournalEntry[]).map((row) => ({
     ...row,
     position_value: Number(row.position_value),
+    margin: row.margin === null ? null : Number(row.margin),
     realized_pnl: row.realized_pnl === null ? null : Number(row.realized_pnl),
   }));
 }

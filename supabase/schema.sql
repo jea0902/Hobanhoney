@@ -387,3 +387,6 @@ alter table closed_trades add column if not exists opened_at timestamptz;
 
 -- 종료된 포지션의 실현손익(USDT, 부분청산 합산). 청산 기록과 맞춰지기 전에는 null.
 alter table trade_journal add column if not exists realized_pnl numeric;
+
+-- 매매일지 진입 비중(증거금 ÷ 그날 총자산)용 증거금 (TODO 47 B2)
+alter table trade_journal add column if not exists margin numeric;

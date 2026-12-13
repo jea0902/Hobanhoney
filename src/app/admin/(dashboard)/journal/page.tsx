@@ -1,4 +1,5 @@
 import { getJournalEntries, syncClosedTradesToJournal, syncTradeJournal } from "@/lib/tradeJournal";
+import { findDayStartEquity, getBalanceSnapshots } from "@/lib/balanceSnapshots";
 import { displaySymbol } from "@/lib/symbol";
 import { saveJournalReasons } from "./actions";
 
@@ -23,16 +24,16 @@ export default async function JournalAdminPage() {
   // 페이지를 열 때마다 Bybit 열린 포지션과 맞춰서, 새로 진입한 포지션이 바로 항목으로 생긴다.
   await syncTradeJournal();
   await syncClosedTradesToJournal();
-  const entries = await getJournalEntries();
+  const [entries, snapshots] = await Promise.all([getJournalEntries(), getBalanceSnapshots()]);
 
   return (
     <div className="mx-auto flex max-w-3xl flex-col gap-4">
       <div>
         <h1 className="text-lg font-bold text-gray-900 dark:text-gray-100">매매일지</h1>
         <p className="mt-1 text-xs text-gray-400">
-          진입하면 날짜·종목·포지션·비중이 자동 기록됨 (이 페이지를 열 때와 6시간마다 Bybit와
-          동기화). 그 사이에 열었다 닫은 짧은 포지션은 Bybit 청산 기록·체결 내역으로 나중에
-          채워지고, 종료된 항목에는 실현손익(USDT)이 붙음.
+          진입하면 날짜·종목·포지션·진입 비중(증거금 ÷ 그날 첫 총자산 스냅샷)이 자동 기록됨 (이
+          페이지를 열 때와 6시간마다 Bybit와 동기화). 그 사이에 열었다 닫은 짧은 포지션은 Bybit 청산
+          기록·체결 내역으로 나중에 채워지고, 종료된 항목에는 실현손익(USDT)이 붙음.
         </p>
       </div>
 
@@ -44,6 +45,9 @@ export default async function JournalAdminPage() {
 
       {entries.map((entry) => {
         const isLong = entry.direction === "Long";
+        const dayEquity = findDayStartEquity(snapshots, entry.opened_at);
+        const weightPercent =
+          entry.margin !== null && dayEquity ? (entry.margin / dayEquity) * 100 : null;
         const needsExitReason = entry.closed_at !== null && !entry.exit_reason;
         return (
           <form
@@ -82,7 +86,8 @@ export default async function JournalAdminPage() {
               </span>
             </div>
             <p className="-mt-2 text-xs text-gray-400">
-              진입 {formatKst(entry.opened_at)}
+              진입 {formatKst(entry.opened_at)} · 비중{" "}
+              {weightPercent === null ? "—" : `${weightPercent.toFixed(1)}%`}
               {entry.closed_at &&
                 ` · ${entry.realized_pnl === null ? "종료 확인" : "종료"} ${formatKst(entry.closed_at)}`}
             </p>
