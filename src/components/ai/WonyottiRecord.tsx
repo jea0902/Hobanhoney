@@ -118,7 +118,7 @@ export default function WonyottiRecord() {
               {record.yearly.map((row) => (
                 <tr
                   key={row.year}
-                  className="border-b border-gray-50 last:border-0 dark:border-gray-800"
+                  className="border-b border-brand-cyan/10 last:border-0 hover:bg-brand-cyan/5"
                 >
                   <td className={`${td} font-semibold text-gray-900 dark:text-gray-100`}>
                     {row.year}
@@ -147,7 +147,7 @@ export default function WonyottiRecord() {
               {record.bySymbol.map((row) => (
                 <tr
                   key={row.symbol}
-                  className="border-b border-gray-50 last:border-0 dark:border-gray-800"
+                  className="border-b border-brand-cyan/10 last:border-0 hover:bg-brand-cyan/5"
                 >
                   <td className={`${td} font-semibold text-gray-900 dark:text-gray-100`}>
                     {row.symbol}
@@ -197,7 +197,7 @@ export default function WonyottiRecord() {
             {record.holdBuckets.map((row) => (
               <tr
                 key={row.label}
-                className="border-b border-gray-50 last:border-0 dark:border-gray-800"
+                className="border-b border-brand-cyan/10 last:border-0 hover:bg-brand-cyan/5"
               >
                 <td className={`${td} font-semibold text-gray-900 dark:text-gray-100`}>
                   {row.label}
@@ -246,7 +246,7 @@ function TradeTable({ title, trades }: { title: string; trades: typeof record.be
           {trades.map((trade) => (
             <tr
               key={trade.date + trade.pnl}
-              className="border-b border-gray-50 last:border-0 dark:border-gray-800"
+              className="border-b border-brand-cyan/10 last:border-0 hover:bg-brand-cyan/5"
             >
               <td className={`${td} text-gray-500 dark:text-gray-400`}>{trade.date}</td>
               <td

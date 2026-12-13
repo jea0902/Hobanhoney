@@ -118,7 +118,7 @@ export default async function TraderPage({ params }: { params: { name: string } 
               <img src={image} alt={name} className="h-16 w-16 rounded-full object-cover" />
             )}
             <div>
-              <h1 className="text-2xl font-extrabold text-gray-900 dark:text-gray-100">
+              <h1 className="text-2xl font-extrabold text-brand-gold">
                 {name} 실시간 포지션
               </h1>
               <p className="mt-1 text-sm text-gray-400">

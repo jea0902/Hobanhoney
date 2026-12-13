@@ -34,7 +34,7 @@ export default async function AiPage() {
       <Navbar active="ai" />
       <main className="mx-auto max-w-6xl">
         <section className="px-6 pt-6">
-          <h1 className="mb-1 text-base font-bold text-gray-900 dark:text-gray-100 sm:text-lg">
+          <h1 className="mb-1 text-base font-bold text-brand-gold sm:text-lg">
             AI 잔액 추이
           </h1>
           <p className="mb-4 text-xs text-gray-500 dark:text-gray-400 sm:text-sm">
@@ -46,7 +46,7 @@ export default async function AiPage() {
             <AiBalanceChart ais={ais} baseline={NASDAQ_BASELINE} rows={timeline} />
           </div>
 
-          <h2 className="mb-1 mt-8 text-base font-bold text-gray-900 dark:text-gray-100 sm:text-lg">
+          <h2 className="mb-1 mt-8 text-base font-bold text-brand-gold sm:text-lg">
             AI 월별 성과
           </h2>
           <p className="mb-3 text-xs text-gray-500 dark:text-gray-400 sm:text-sm">
@@ -72,7 +72,7 @@ export default async function AiPage() {
                 {[...rows].reverse().map((row) => (
                   <tr
                     key={String(row.month)}
-                    className="border-b border-gray-50 last:border-0 dark:border-gray-800"
+                    className="border-b border-brand-cyan/10 last:border-0 hover:bg-brand-cyan/5"
                   >
                     <td className="whitespace-nowrap px-4 py-2.5 text-gray-700 dark:text-gray-300">
                       {String(row.month).slice(0, 4)}년 {Number(String(row.month).slice(5, 7))}월

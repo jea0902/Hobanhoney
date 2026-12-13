@@ -95,7 +95,7 @@ export default async function RankerGrid() {
       <div className="hidden overflow-x-auto rounded-2xl panel sm:block">
         <table className="w-full min-w-[860px] border-collapse">
           <thead>
-            <tr className="border-b border-gray-100 dark:border-gray-800">
+            <tr className="border-b border-brand-cyan/20">
               {TABLE_HEADERS.map((header, index) => (
                 <th
                   key={header}
@@ -192,7 +192,7 @@ function renderRankerRows(
 
   if (!positions || positions.length === 0) {
     return (
-      <tr key={ranker.id} className="border-b border-gray-50 last:border-0 dark:border-gray-800">
+      <tr key={ranker.id} className="border-b border-brand-cyan/10 last:border-0 hover:bg-brand-cyan/5">
         <td className="whitespace-nowrap px-4 py-3 text-base font-semibold text-gray-900 dark:text-gray-100">
           {name}
         </td>
@@ -214,7 +214,7 @@ function renderRankerRows(
     return (
       <tr
         key={`${ranker.id}-${position.coin}`}
-        className="border-b border-gray-50 last:border-0 dark:border-gray-800"
+        className="border-b border-brand-cyan/10 last:border-0 hover:bg-brand-cyan/5"
       >
         {index === 0 && (
           <td

@@ -26,15 +26,15 @@ export default function LiquidationPriceGuide() {
           </tr>
         </thead>
         <tbody>
-          <tr className="border-b border-gray-100 dark:border-gray-800">
+          <tr className="border-b border-brand-cyan/20">
             <td className="py-2">5배</td>
             <td className="py-2 text-right">약 19.5%</td>
           </tr>
-          <tr className="border-b border-gray-100 dark:border-gray-800">
+          <tr className="border-b border-brand-cyan/20">
             <td className="py-2">10배</td>
             <td className="py-2 text-right">약 9.5%</td>
           </tr>
-          <tr className="border-b border-gray-100 dark:border-gray-800">
+          <tr className="border-b border-brand-cyan/20">
             <td className="py-2">20배</td>
             <td className="py-2 text-right">약 4.5%</td>
           </tr>

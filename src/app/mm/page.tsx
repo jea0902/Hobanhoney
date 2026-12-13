@@ -110,7 +110,7 @@ export default async function MmPage() {
     <div className="min-h-screen bg-white pb-14 dark:bg-gray-950 lg:pb-0 lg:pl-56">
       <Navbar active="mm" />
       <main className="mx-auto max-w-6xl px-6 pb-10 pt-6">
-        <h1 className="mb-1 text-base font-bold text-gray-900 dark:text-gray-100 sm:text-lg">
+        <h1 className="mb-1 text-base font-bold text-brand-gold sm:text-lg">
           MM 펌핑 추적
         </h1>
         <p className="mb-6 text-xs leading-relaxed text-gray-500 dark:text-gray-400 sm:text-sm">
@@ -119,7 +119,7 @@ export default async function MmPage() {
           단계로 체인 보유자 쏠림, 마지막으로 의심 날짜만 지갑 이동(Arkham 등)을 확인할 예정.
         </p>
 
-        <h2 className="mb-1 text-base font-bold text-gray-900 dark:text-gray-100 sm:text-lg">
+        <h2 className="mb-1 text-base font-bold text-brand-gold sm:text-lg">
           검증 현황
         </h2>
         <p className="mb-3 text-xs text-gray-500 dark:text-gray-400 sm:text-sm">
@@ -152,7 +152,7 @@ export default async function MmPage() {
               ].map(({ label, stats }) => (
                 <tr
                   key={label}
-                  className="border-b border-gray-50 last:border-0 dark:border-gray-800"
+                  className="border-b border-brand-cyan/10 last:border-0 hover:bg-brand-cyan/5"
                 >
                   <td className="whitespace-nowrap px-3 py-2.5 text-gray-700 dark:text-gray-300 sm:px-4">
                     {label}
@@ -179,7 +179,7 @@ export default async function MmPage() {
           5배·72시간 안 최저 중간값 -10.7% → -14.8%).
         </p>
 
-        <h2 className="mb-1 text-base font-bold text-gray-900 dark:text-gray-100 sm:text-lg">
+        <h2 className="mb-1 text-base font-bold text-brand-gold sm:text-lg">
           최근 OI 급증 알림
         </h2>
         <p className="mb-3 text-xs text-gray-500 dark:text-gray-400 sm:text-sm">
@@ -251,7 +251,7 @@ export default async function MmPage() {
                   return (
                     <tr
                       key={row.id}
-                      className="border-b border-gray-50 last:border-0 dark:border-gray-800"
+                      className="border-b border-brand-cyan/10 last:border-0 hover:bg-brand-cyan/5"
                     >
                       <td className="whitespace-nowrap px-3 py-2.5 text-gray-700 dark:text-gray-300 sm:px-4">
                         {formatKst(row.alerted_at)}
@@ -321,7 +321,7 @@ export default async function MmPage() {
           </div>
         )}
 
-        <h2 className="mb-1 mt-8 text-base font-bold text-gray-900 dark:text-gray-100 sm:text-lg">
+        <h2 className="mb-1 mt-8 text-base font-bold text-brand-gold sm:text-lg">
           관찰 후보
         </h2>
         <p className="mb-3 text-xs text-gray-500 dark:text-gray-400 sm:text-sm">
@@ -358,7 +358,7 @@ export default async function MmPage() {
                 {watchlist.map((row) => (
                   <tr
                     key={row.id}
-                    className="border-b border-gray-50 last:border-0 dark:border-gray-800"
+                    className="border-b border-brand-cyan/10 last:border-0 hover:bg-brand-cyan/5"
                   >
                     <td className="whitespace-nowrap px-3 py-2.5 font-medium text-gray-900 dark:text-gray-100 sm:px-4">
                       {row.symbol.replace(/USDT$/, "")}
@@ -439,7 +439,7 @@ export default async function MmPage() {
                   return (
                     <tr
                       key={row.id}
-                      className="border-b border-gray-50 last:border-0 dark:border-gray-800"
+                      className="border-b border-brand-cyan/10 last:border-0 hover:bg-brand-cyan/5"
                     >
                       <td className="whitespace-nowrap px-3 py-2.5 text-gray-700 dark:text-gray-300 sm:px-4">
                         {row.date}
@@ -474,7 +474,7 @@ export default async function MmPage() {
           </div>
         )}
 
-        <h2 className="mb-1 mt-8 text-base font-bold text-gray-900 dark:text-gray-100 sm:text-lg">
+        <h2 className="mb-1 mt-8 text-base font-bold text-brand-gold sm:text-lg">
           체인 보유자 쏠림
         </h2>
         <p className="mb-3 text-xs text-gray-500 dark:text-gray-400 sm:text-sm">
@@ -538,7 +538,7 @@ export default async function MmPage() {
                 {holderCoins.map((row) => (
                   <tr
                     key={row.id}
-                    className="border-b border-gray-50 last:border-0 dark:border-gray-800"
+                    className="border-b border-brand-cyan/10 last:border-0 hover:bg-brand-cyan/5"
                   >
                     <td className="whitespace-nowrap px-3 py-2.5 font-medium text-gray-900 dark:text-gray-100 sm:px-4">
                       {row.symbol.replace(/USDT$/, "")}
@@ -594,7 +594,7 @@ export default async function MmPage() {
                 .join(", ")}
         </p>
 
-        <h2 className="mb-1 mt-8 text-base font-bold text-gray-900 dark:text-gray-100 sm:text-lg">
+        <h2 className="mb-1 mt-8 text-base font-bold text-brand-gold sm:text-lg">
           진행 계획
         </h2>
         <ol className="list-decimal space-y-1.5 pl-5 text-xs leading-relaxed text-gray-600 dark:text-gray-400 sm:text-sm">

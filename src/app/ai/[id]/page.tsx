@@ -102,7 +102,7 @@ export default async function AiTraderPage({ params }: { params: { id: string } 
       <Navbar active="ai" />
       <main className="mx-auto flex max-w-6xl flex-col gap-8 px-6 py-10">
         <section>
-          <p className="text-xs font-semibold tracking-[0.2em] text-indigo-500">AI 트레이더</p>
+          <p className="text-xs font-semibold tracking-[0.2em] text-brand-cyan">AI 트레이더</p>
           <div className="mt-2 flex items-center gap-4">
             <TierEmblem tier={tier} size="lg" />
             <div>
@@ -185,7 +185,7 @@ export default async function AiTraderPage({ params }: { params: { id: string } 
                     return (
                       <tr
                         key={`${holding.symbol}-${holding.openedAt}`}
-                        className="border-b border-gray-50 last:border-0 dark:border-gray-800"
+                        className="border-b border-brand-cyan/10 last:border-0 hover:bg-brand-cyan/5"
                       >
                         <td className="whitespace-nowrap px-4 py-3 font-semibold text-gray-900 dark:text-gray-100">
                           {displayAiSymbol(holding.symbol)}
@@ -239,7 +239,7 @@ export default async function AiTraderPage({ params }: { params: { id: string } 
                 {trades.map((trade, i) => (
                   <tr
                     key={i}
-                    className="border-b border-gray-50 last:border-0 dark:border-gray-800"
+                    className="border-b border-brand-cyan/10 last:border-0 hover:bg-brand-cyan/5"
                   >
                     <td className="whitespace-nowrap px-4 py-2.5 text-gray-500 dark:text-gray-400">
                       {formatTradeTime(trade.tradedAt, isFutures)}

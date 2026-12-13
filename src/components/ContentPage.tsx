@@ -19,12 +19,12 @@ export default function ContentPage({
       <Navbar />
       <main className="px-6 py-10">
         <article className="mx-auto max-w-3xl rounded-2xl panel p-6 sm:p-10">
-          <h1 className="text-2xl font-extrabold text-gray-900 dark:text-gray-100">{title}</h1>
+          <h1 className="text-2xl font-extrabold text-brand-gold">{title}</h1>
           {description && (
             <p className="mt-2 text-sm text-gray-500 dark:text-gray-400">{description}</p>
           )}
           {updatedAt && <p className="mt-1 text-xs text-gray-400">최종 수정: {updatedAt}</p>}
-          <div className="mt-6 text-[15px] leading-7 text-gray-700 dark:text-gray-300 [&_a]:text-indigo-600 [&_a]:underline dark:[&_a]:text-indigo-400 [&_h2]:mb-2 [&_h2]:mt-8 [&_h2]:text-lg [&_h2]:font-bold [&_h2]:text-gray-900 dark:[&_h2]:text-gray-100 [&_h3]:mb-1 [&_h3]:mt-5 [&_h3]:font-bold [&_h3]:text-gray-900 dark:[&_h3]:text-gray-100 [&_li]:mt-1 [&_ol]:mt-2 [&_ol]:list-decimal [&_ol]:pl-5 [&_p]:mt-3 [&_strong]:text-gray-900 dark:[&_strong]:text-gray-100 [&_ul]:mt-2 [&_ul]:list-disc [&_ul]:pl-5">
+          <div className="mt-6 text-[15px] leading-7 text-gray-700 dark:text-gray-300 [&_a]:text-brand-cyan [&_a]:underline [&_h2]:mb-2 [&_h2]:mt-8 [&_h2]:text-lg [&_h2]:font-bold [&_h2]:text-gray-900 dark:[&_h2]:text-gray-100 [&_h3]:mb-1 [&_h3]:mt-5 [&_h3]:font-bold [&_h3]:text-gray-900 dark:[&_h3]:text-gray-100 [&_li]:mt-1 [&_ol]:mt-2 [&_ol]:list-decimal [&_ol]:pl-5 [&_p]:mt-3 [&_strong]:text-gray-900 dark:[&_strong]:text-gray-100 [&_ul]:mt-2 [&_ul]:list-disc [&_ul]:pl-5">
             {children}
           </div>
         </article>
