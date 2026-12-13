@@ -21,7 +21,7 @@ export const AI_TRADERS: AiMeta[] = [
   {
     id: "wonyotti",
     name: "AI 워뇨띠",
-    seoTitle: "워뇨띠 매매 기록 분석 · AI 워뇨띠 실시간 포지션 | 호반꿀",
+    seoTitle: "AI 워뇨띠 실시간 포지션 · 워뇨띠 매매 기록 분석 | 호반꿀",
     summary: "워뇨띠의 실제 매매 습관과 원칙을 닮게 만든 BTC·ETH 트레이딩",
     rules: [
       "상승 추세(BTC가 50일 평균 위)에서는 자산의 30%를 BTC 롱으로 기본 보유, 50일 평균 아래로 내려가면 정리",
