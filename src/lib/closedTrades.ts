@@ -156,6 +156,8 @@ export async function getClosedPositions(): Promise<ClosedPosition[]> {
 
 export interface PerformanceSummary {
   trades: number;
+  // 손익이 0보다 큰 거래 수 (이익/손실 구분은 아래 summarize와 같이 손익 부호 기준).
+  profitTrades: number;
   winRate: number | null;
   totalProfit: number;
   // 음수 합계.
@@ -180,6 +182,7 @@ function summarize(trades: GroupedTrade[]): PerformanceSummary {
 
   return {
     trades: trades.length,
+    profitTrades: profits.length,
     winRate: toStats(results).winRate,
     totalProfit,
     totalLoss,
