@@ -10,10 +10,15 @@ import { getHolderStatusResults, getLatestHolderCoins } from "@/lib/holderCoinDa
 export const dynamic = "force-static";
 export const revalidate = 60;
 
+const title = "급등 코인 후보 · 고래 매집·세력 매집 추적 | 호반꿀";
+// "추천"은 검색어로 넣되, 추천 페이지가 아니라는 뜻으로만 쓴다 (관찰 후보 적중률이 10번 중 1번꼴).
+const description =
+  "급등 코인 추천이 아니라 후보를 데이터로 좁혀 보여줌. 고래 매집 코인, 코인 세력 매집 흔적을 보유자 쏠림과 바이낸스 선물 미결제약정 급증으로 추적하고 검증 결과까지 공개함.";
+
 export const metadata: Metadata = {
-  title: "MM 펌핑 추적 | 호반꿀",
-  description:
-    "대형 마켓메이커(MM)가 붙은 코인의 펌핑 타이밍을 데이터로 추적하는 프로젝트. 바이낸스 선물 미결제약정 급증 신호와 검증 결과.",
+  title,
+  description,
+  openGraph: { title, description, siteName: "호반꿀", locale: "ko_KR", type: "website" },
 };
 
 const HOUR = 3_600_000;
@@ -110,25 +115,24 @@ export default async function MmPage() {
     <div className="min-h-screen pb-14 lg:pb-0 lg:pl-56">
       <Navbar active="mm" />
       <main className="mx-auto max-w-6xl px-6 pb-10 pt-6">
-        <h1 className="mb-1 text-base font-bold text-brand-gold glow-gold sm:text-lg">
-          MM 펌핑 추적
+        <h1 className="glow-gold mb-1 text-base font-bold text-brand-gold sm:text-lg">
+          급등 코인 후보 · MM 펌핑 추적
         </h1>
         <p className="mb-6 text-xs leading-relaxed text-gray-500 dark:text-gray-400 sm:text-sm">
-          Wintermute·GSR·DWF 같은 대형 마켓메이커(MM)가 붙은 코인의 펌핑 타이밍을 데이터로 추적하는
-          프로젝트. 바이낸스 선물 데이터(미결제약정·롱숏 비율)로 펌핑 전 흔적을 찾는 중이고, 다음
-          단계로 체인 보유자 쏠림, 마지막으로 의심 날짜만 지갑 이동(Arkham 등)을 확인할 예정.
+          Wintermute·GSR·DWF 같은 대형 마켓메이커(MM)가 붙은 코인의 펌핑 타이밍과 고래·세력 매집
+          흔적을 데이터로 추적하는 프로젝트. 바이낸스 선물 데이터(미결제약정·롱숏 비율)로 펌핑 전
+          흔적을 찾는 중이고, 다음 단계로 체인 보유자 쏠림, 마지막으로 의심 날짜만 지갑 이동(Arkham
+          등)을 확인할 예정.
         </p>
 
-        <h2 className="mb-1 text-base font-bold text-brand-gold glow-gold sm:text-lg">
-          검증 현황
-        </h2>
+        <h2 className="glow-gold mb-1 text-base font-bold text-brand-gold sm:text-lg">검증 현황</h2>
         <p className="mb-3 text-xs text-gray-500 dark:text-gray-400 sm:text-sm">
           알림이 뜬 뒤 72시간 안에 최고가가 알림 시점보다 30% 이상, 2배(100%) 이상 오른 종목이 전체
           중 몇 %인지 보여줌. 같은 시각 OI 급증이 없던 무작위 비교 종목보다 꾸준히 높아야 의미 있는
           신호임. 알림은 알림 전 4시간 동안 가장 크게 움직인 폭으로 유형을 나눠 따로 집계함 (조용함
           ±5% 이내, 중간 ±5~20%, 급등·급락 20% 초과).
         </p>
-        <div className="mb-2 overflow-x-auto rounded-2xl panel">
+        <div className="panel mb-2 overflow-x-auto rounded-2xl">
           <table className="w-full border-collapse text-sm">
             <thead>
               <tr className="border-b border-gray-100 text-gray-400 dark:border-gray-800">
@@ -179,7 +183,7 @@ export default async function MmPage() {
           5배·72시간 안 최저 중간값 -10.7% → -14.8%).
         </p>
 
-        <h2 className="mb-1 text-base font-bold text-brand-gold glow-gold sm:text-lg">
+        <h2 className="glow-gold mb-1 text-base font-bold text-brand-gold sm:text-lg">
           최근 OI 급증 알림
         </h2>
         <p className="mb-3 text-xs text-gray-500 dark:text-gray-400 sm:text-sm">
@@ -195,11 +199,11 @@ export default async function MmPage() {
           있음.
         </p>
         {alerts.length === 0 ? (
-          <p className="rounded-2xl panel p-6 text-center text-sm text-gray-500 dark:text-gray-400">
+          <p className="panel rounded-2xl p-6 text-center text-sm text-gray-500 dark:text-gray-400">
             아직 조건에 맞는 종목 없음. 매시 5분마다 확인함.
           </p>
         ) : (
-          <div className="overflow-x-auto rounded-2xl panel">
+          <div className="panel overflow-x-auto rounded-2xl">
             <table className="w-full min-w-[1260px] border-collapse text-sm">
               <thead>
                 <tr className="border-b border-gray-100 text-gray-400 dark:border-gray-800">
@@ -321,7 +325,7 @@ export default async function MmPage() {
           </div>
         )}
 
-        <h2 className="mb-1 mt-8 text-base font-bold text-brand-gold glow-gold sm:text-lg">
+        <h2 className="glow-gold mb-1 mt-8 text-base font-bold text-brand-gold sm:text-lg">
           관찰 후보
         </h2>
         <p className="mb-3 text-xs text-gray-500 dark:text-gray-400 sm:text-sm">
@@ -331,11 +335,11 @@ export default async function MmPage() {
           매매 신호가 아니라 지켜볼 코인을 좁히는 용도임. 매일 한 번 갱신함.
         </p>
         {watchlist.length === 0 ? (
-          <p className="rounded-2xl panel p-6 text-center text-sm text-gray-500 dark:text-gray-400">
+          <p className="panel rounded-2xl p-6 text-center text-sm text-gray-500 dark:text-gray-400">
             아직 기록 없음.
           </p>
         ) : (
-          <div className="overflow-x-auto rounded-2xl panel">
+          <div className="panel overflow-x-auto rounded-2xl">
             <table className="w-full border-collapse text-sm">
               <thead>
                 <tr className="border-b border-gray-100 text-gray-400 dark:border-gray-800">
@@ -403,11 +407,11 @@ export default async function MmPage() {
             ` 지금까지 ${watchlistHit.done}건 중 ${watchlistHit.pumped}건 펌핑 (${((watchlistHit.pumped / watchlistHit.done) * 100).toFixed(1)}%, 분석 때 약 11%·전체 평균 4.9%).`}
         </p>
         {watchlistResults.length === 0 ? (
-          <p className="rounded-2xl panel p-6 text-center text-sm text-gray-500 dark:text-gray-400">
+          <p className="panel rounded-2xl p-6 text-center text-sm text-gray-500 dark:text-gray-400">
             첫 결과는 2026-12-01 무렵부터 나옴 (2026-10-23 후보 + 38일).
           </p>
         ) : (
-          <div className="overflow-x-auto rounded-2xl panel">
+          <div className="panel overflow-x-auto rounded-2xl">
             <table className="w-full border-collapse text-sm">
               <thead>
                 <tr className="border-b border-gray-100 text-gray-400 dark:border-gray-800">
@@ -474,7 +478,7 @@ export default async function MmPage() {
           </div>
         )}
 
-        <h2 className="mb-1 mt-8 text-base font-bold text-brand-gold glow-gold sm:text-lg">
+        <h2 className="glow-gold mb-1 mt-8 text-base font-bold text-brand-gold sm:text-lg">
           체인 보유자 쏠림
         </h2>
         <p className="mb-3 text-xs text-gray-500 dark:text-gray-400 sm:text-sm">
@@ -499,11 +503,11 @@ export default async function MmPage() {
           </li>
         </ul>
         {holderCoins.length === 0 ? (
-          <p className="rounded-2xl panel p-6 text-center text-sm text-gray-500 dark:text-gray-400">
+          <p className="panel rounded-2xl p-6 text-center text-sm text-gray-500 dark:text-gray-400">
             2026-10-26 첫 기록 예정. 상태 판단은 7일치가 쌓인 2026-11-01부터.
           </p>
         ) : (
-          <div className="overflow-x-auto rounded-2xl panel">
+          <div className="panel overflow-x-auto rounded-2xl">
             <table className="w-full min-w-[1100px] border-collapse text-sm">
               <thead>
                 <tr className="border-b border-gray-100 text-gray-400 dark:border-gray-800">
@@ -594,7 +598,7 @@ export default async function MmPage() {
                 .join(", ")}
         </p>
 
-        <h2 className="mb-1 mt-8 text-base font-bold text-brand-gold glow-gold sm:text-lg">
+        <h2 className="glow-gold mb-1 mt-8 text-base font-bold text-brand-gold sm:text-lg">
           진행 계획
         </h2>
         <ol className="list-decimal space-y-1.5 pl-5 text-xs leading-relaxed text-gray-600 dark:text-gray-400 sm:text-sm">
