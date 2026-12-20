@@ -24,6 +24,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${siteUrl}/events`, changeFrequency: "daily", priority: 0.7 },
     { url: `${siteUrl}/community`, changeFrequency: "daily", priority: 0.6 },
     { url: `${siteUrl}/mm`, changeFrequency: "hourly", priority: 0.7 },
+    { url: `${siteUrl}/analysis/fear-greed`, changeFrequency: "daily", priority: 0.7 },
     ...[...traderNames, ...WALLET_TRADERS.map((trader) => trader.name), FOUNDER_TRADER_NAME].map(
       (name) => ({
         url: `${siteUrl}/traders/${encodeURIComponent(name)}`,

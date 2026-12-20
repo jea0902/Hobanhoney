@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import ContentPage from "@/components/ContentPage";
 
 export const metadata: Metadata = {
@@ -36,6 +37,13 @@ export default function FearGreedGuide() {
       <p>
         현재 심리를 보여줄 뿐 방향이 바뀌는 시점은 알려주지 않음. 하루 한 번 발표되므로 하루 중
         급등락도 반영되지 않음.
+      </p>
+
+      <h2>과거 기록으로 보기</h2>
+      <p>
+        지수가 극단적 공포까지 내려갔을 때 비트코인이 이후 어땠는지는{" "}
+        <Link href="/analysis/fear-greed">공포탐욕지수와 비트코인 분석</Link>에서 2018년부터의
+        기록으로 볼 수 있음.
       </p>
     </ContentPage>
   );
