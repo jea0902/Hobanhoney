@@ -1,6 +1,11 @@
 import type { Metadata } from "next";
 import Navbar from "@/components/home/Navbar";
 import Footer from "@/components/home/Footer";
+import OiAlertsTable from "@/components/mm/OiAlertsTable";
+import HolderTable, { type HolderView } from "@/components/mm/HolderTable";
+import PastCandidatesTable from "@/components/mm/PastCandidatesTable";
+import type { PastCandidateView } from "@/components/mm/PastCandidatesTable";
+import type { OiAlertView } from "@/components/mm/OiAlertsTable";
 import { ALERT_TYPES, alertType, getOiAlerts, summarize } from "@/lib/oiAlerts";
 import { getLatestWatchlist, getWatchlistHitRate, getWatchlistResults } from "@/lib/mmWatchlist";
 import { getHolderStatusResults, getLatestHolderCoins } from "@/lib/holderCoinDaily";
@@ -108,44 +113,118 @@ export default async function MmPage() {
       .map((r) => r.symbol)
       .filter((symbol) => watchSymbols.has(symbol)),
   );
+  const alertViews: OiAlertView[] = alerts.map((row) => ({
+    id: row.id,
+    time: formatKst(row.alerted_at),
+    date: new Date(new Date(row.alerted_at).getTime() + 9 * HOUR).toISOString().slice(0, 10),
+    symbol: row.symbol.replace(/USDT$/, ""),
+    overlap: overlap.has(row.symbol),
+    type: alertType(row),
+    oiMillion: row.oi_usd / 1e6,
+    oiChange: row.oi_change_4h,
+    priceChange: row.price_change_4h,
+    high4h: row.high_4h,
+    low4h: row.low_4h,
+    funding: row.funding_rate,
+    account: row.account_ratio,
+    top: row.top_position_ratio,
+    taker: row.taker_ratio_4h,
+    price: row.price,
+    up: row.max_high_72h === null ? null : row.max_high_72h / row.price - 1,
+    down: row.min_low_72h === null ? null : row.min_low_72h / row.price - 1,
+    hoursLeft: Math.ceil((new Date(row.alerted_at).getTime() + 73 * HOUR - now) / HOUR),
+  }));
+  const pastCandidates: PastCandidateView[] = watchlistResults.map((row) => ({
+    id: row.id,
+    date: row.date,
+    symbol: row.symbol.replace(/USDT$/, ""),
+    account: row.account_ratio_60d,
+    top: row.top_ratio_60d,
+    price: row.price,
+    best: row.max_close_37d === null ? null : row.max_close_37d / row.price - 1,
+    pumped: row.pumped_30d === true,
+  }));
   const holderCoins = await getLatestHolderCoins();
+  const holderViews: HolderView[] = holderCoins.map((row) => ({
+    id: row.id,
+    symbol: row.symbol.replace(/USDT$/, ""),
+    status: row.status,
+    net: formatPoint(row.net100_change_7d),
+    holder: formatPoint(row.holder100_change_7d),
+    price: formatPercent(row.price_change_7d, 0),
+    top100: row.circulating_supply
+      ? `${((row.holder100_amount / row.circulating_supply) * 100).toFixed(1)}%`
+      : "—",
+    newWallets: row.new_wallets.toLocaleString(),
+    chains: row.chains
+      .split(",")
+      .map((chain) => CHAIN_NAMES[chain] ?? chain)
+      .join(" · "),
+    reason: holderReason(row),
+  }));
   const holderResults = await getHolderStatusResults();
 
   return (
     <div className="min-h-screen pb-14 lg:pb-0 lg:pl-56">
       <Navbar active="mm" />
-      <main className="mx-auto max-w-6xl px-6 pb-10 pt-6">
+      <main className="mx-auto max-w-6xl px-4 pb-10 pt-6 sm:px-6">
         <h1 className="glow-gold mb-1 text-base font-bold text-brand-gold sm:text-lg">
           급등 코인 후보 · MM 펌핑 추적
         </h1>
-        <p className="mb-6 text-xs leading-relaxed text-gray-500 dark:text-gray-400 sm:text-sm">
-          Wintermute·GSR·DWF 같은 대형 마켓메이커(MM)가 붙은 코인의 펌핑 타이밍과 고래·세력 매집
-          흔적을 데이터로 추적하는 프로젝트. 바이낸스 선물 데이터(미결제약정·롱숏 비율)로 펌핑 전
-          흔적을 찾는 중이고, 다음 단계로 체인 보유자 쏠림, 마지막으로 의심 날짜만 지갑 이동(Arkham
-          등)을 확인할 예정.
+        <p className="mb-2 text-xs text-gray-500 dark:text-gray-400 sm:text-sm">
+          대형 마켓메이커(MM)가 붙은 코인의 펌핑 전 흔적을 바이낸스 선물과 체인 데이터로 추적하는
+          프로젝트.
         </p>
+        <details className="mb-6 text-xs text-gray-500 dark:text-gray-400 sm:text-sm">
+          <summary className="cursor-pointer text-brand-cyan">진행 방식 자세히 보기</summary>
+          <p className="mt-2">
+            Wintermute·GSR·DWF 같은 MM이 붙은 코인의 펌핑 타이밍과 고래·세력 매집 흔적을 데이터로
+            찾음. 바이낸스 선물 데이터(미결제약정·롱숏 비율)로 펌핑 전 흔적을 찾는 중이고, 다음
+            단계로 체인 보유자 쏠림, 마지막으로 의심 날짜만 지갑 이동(Arkham 등)을 확인할 예정.
+          </p>
+        </details>
 
         <h2 className="glow-gold mb-1 text-base font-bold text-brand-gold sm:text-lg">검증 현황</h2>
-        <p className="mb-3 text-xs text-gray-500 dark:text-gray-400 sm:text-sm">
-          알림이 뜬 뒤 72시간 안에 최고가가 알림 시점보다 30% 이상, 2배(100%) 이상 오른 종목이 전체
-          중 몇 %인지 보여줌. 같은 시각 OI 급증이 없던 무작위 비교 종목보다 꾸준히 높아야 의미 있는
-          신호임. 알림은 알림 전 4시간 동안 가장 크게 움직인 폭으로 유형을 나눠 따로 집계함 (조용함
-          ±5% 이내, 중간 ±5~20%, 급등·급락 20% 초과).
+        <p className="mb-2 text-xs text-gray-500 dark:text-gray-400 sm:text-sm">
+          OI 급증 알림이 뜬 코인이 72시간 안에 +30%·2배에 닿은 비율을, OI 급증이 없던 비교 코인과
+          견줌.
         </p>
-        <div className="panel mb-2 overflow-x-auto rounded-2xl">
+        <details className="mb-3 text-xs text-gray-500 dark:text-gray-400 sm:text-sm">
+          <summary className="cursor-pointer text-brand-cyan">집계 기준 자세히 보기</summary>
+          <p className="mt-2">
+            알림이 뜬 뒤 72시간 안에 최고가가 알림 시점보다 30% 이상, 2배(100%) 이상 오른 종목이
+            전체 중 몇 %인지 보여줌. 같은 시각 OI 급증이 없던 무작위 비교 종목보다 꾸준히 높아야
+            의미 있는 신호임. 알림은 알림 전 4시간 동안 가장 크게 움직인 폭으로 유형을 나눠 따로
+            집계함 (조용함 ±5% 이내, 중간 ±5~20%, 급등·급락 20% 초과).
+          </p>
+        </details>
+        <div className="mb-3 grid grid-cols-1 gap-3 sm:grid-cols-3">
+          {[
+            { label: "알림 종목 +30% 도달", mine: alertStats.hit30, base: controlStats.hit30 },
+            { label: "알림 종목 2배 도달", mine: alertStats.hit100, base: controlStats.hit100 },
+          ].map((card) => (
+            <div key={card.label} className="panel rounded-2xl p-4">
+              <p className="text-xs text-gray-400">{card.label}</p>
+              <p className="mt-1 text-2xl font-extrabold text-brand-gold">
+                {formatShare(card.mine)}
+              </p>
+              <p className="mt-1 text-xs text-gray-400">비교 종목 {formatShare(card.base)}</p>
+            </div>
+          ))}
+          <div className="panel rounded-2xl p-4">
+            <p className="text-xs text-gray-400">집계한 알림</p>
+            <p className="mt-1 text-2xl font-extrabold text-brand-gold">{alertStats.count}건</p>
+            <p className="mt-1 text-xs text-gray-400">비교 종목 {controlStats.count}건</p>
+          </div>
+        </div>
+        <div className="panel mb-2 rounded-2xl">
           <table className="w-full border-collapse text-sm">
             <thead>
               <tr className="border-b border-gray-100 text-gray-400 dark:border-gray-800">
                 <th className="px-4 py-2.5 text-left font-medium">구분</th>
-                <th className="whitespace-nowrap px-2 py-2.5 text-right font-medium sm:px-3">
-                  건수
-                </th>
-                <th className="whitespace-nowrap px-2 py-2.5 text-right font-medium sm:px-3">
-                  30% 이상 오른 비율
-                </th>
-                <th className="whitespace-nowrap px-2 py-2.5 text-right font-medium sm:px-3">
-                  2배 이상 오른 비율
-                </th>
+                <th className="px-1 py-2.5 text-right font-medium sm:px-3">건수</th>
+                <th className="px-1 py-2.5 text-right font-medium sm:px-3">30% 이상 오른 비율</th>
+                <th className="px-1 py-2.5 text-right font-medium sm:px-3">2배 이상 오른 비율</th>
               </tr>
             </thead>
             <tbody>
@@ -158,16 +237,16 @@ export default async function MmPage() {
                   key={label}
                   className="border-b border-brand-cyan/10 last:border-0 hover:bg-brand-cyan/5"
                 >
-                  <td className="whitespace-nowrap px-3 py-2.5 text-gray-700 dark:text-gray-300 sm:px-4">
+                  <td className="whitespace-nowrap px-2 py-2.5 text-gray-700 dark:text-gray-300 sm:px-4">
                     {label}
                   </td>
-                  <td className="whitespace-nowrap px-2 py-2.5 text-right text-gray-700 dark:text-gray-300 sm:px-3">
+                  <td className="whitespace-nowrap px-1 py-2.5 text-right text-gray-700 dark:text-gray-300 sm:px-3">
                     {stats.count}건
                   </td>
-                  <td className="whitespace-nowrap px-2 py-2.5 text-right text-gray-700 dark:text-gray-300 sm:px-3">
+                  <td className="whitespace-nowrap px-1 py-2.5 text-right text-gray-700 dark:text-gray-300 sm:px-3">
                     {formatShare(stats.hit30)}
                   </td>
-                  <td className="whitespace-nowrap px-2 py-2.5 text-right text-gray-700 dark:text-gray-300 sm:px-3">
+                  <td className="whitespace-nowrap px-1 py-2.5 text-right text-gray-700 dark:text-gray-300 sm:px-3">
                     {formatShare(stats.hit100)}
                   </td>
                 </tr>
@@ -175,187 +254,91 @@ export default async function MmPage() {
             </tbody>
           </table>
         </div>
-        <p className="mb-8 text-xs text-gray-400 dark:text-gray-500">
-          2026-10-24 기록 시작. 시작 전 사전 점검(최근 30일, 바이낸스 USDT 무기한 522종목): 아무
-          시점의 72시간 안 +100% 비율 0.5% vs 알림 시점 5.9%(34회 중 2회). 표본이 작아 결론 내리지
-          않음. 2026-10-25 가격 조건(±5%)을 없앰 — 최근 30일 다시 계산하니 ±5%는 펌핑(72시간 안 고가
-          2배) 39번 중 3번만 잡았고 조건이 없으면 31번 (72시간 안 +100% 비율 6.1% → 7.4%, 대신 알림
-          5배·72시간 안 최저 중간값 -10.7% → -14.8%).
-        </p>
+        <details className="mb-8 text-xs text-gray-400 dark:text-gray-500">
+          <summary className="cursor-pointer text-brand-cyan">검증 기록 메모 보기</summary>
+          <p className="mt-2">
+            2026-10-24 기록 시작. 시작 전 사전 점검(최근 30일, 바이낸스 USDT 무기한 522종목): 아무
+            시점의 72시간 안 +100% 비율 0.5% vs 알림 시점 5.9%(34회 중 2회). 표본이 작아 결론 내리지
+            않음. 2026-10-25 가격 조건(±5%)을 없앰 — 최근 30일 다시 계산하니 ±5%는 펌핑(72시간 안
+            고가 2배) 39번 중 3번만 잡았고 조건이 없으면 31번 (72시간 안 +100% 비율 6.1% → 7.4%,
+            대신 알림 5배·72시간 안 최저 중간값 -10.7% → -14.8%).
+          </p>
+        </details>
 
         <h2 className="glow-gold mb-1 text-base font-bold text-brand-gold sm:text-lg">
           최근 OI 급증 알림
         </h2>
-        <p className="mb-3 text-xs text-gray-500 dark:text-gray-400 sm:text-sm">
-          조건: 4시간 동안 OI(달러 기준) +30% 이상, OI 100만 달러 이상. 같은 종목은 24시간에 한 번만
-          기록함. 2026-10-25 전에는 ‘4시간 가격 변화 ±5% 이내’ 조건이 있었음 (첫 알림 3건은 그 사이
-          급등했다가 되돌아온 경우). 지금은 가격 변화를 조건이 아니라 유형으로 기록하고, 4시간 안
-          최고·최저가도 같이 남김.
+        <p className="mb-2 text-xs text-gray-500 dark:text-gray-400 sm:text-sm">
+          4시간 동안 OI(미결제약정)가 30% 이상 늘고 OI가 100만 달러 이상인 코인을 매시간 기록함.
         </p>
-        <p className="mb-3 text-xs text-gray-500 dark:text-gray-400 sm:text-sm">
-          OI는 롱과 숏이 항상 같은 양이라 방향을 알 수 없어서 단서를 같이 기록함. 개인 롱/숏 = 롱
-          계정 수 ÷ 숏 계정 수, 큰손 롱/숏 = 증거금 상위 20%의 롱 포지션 ÷ 숏 포지션, 테이커 = 직전
-          4시간 시장가 매수량 ÷ 매도량 (1보다 크면 사는 쪽이 먼저 들어옴). 2026-10-24 이후 기록부터
-          있음.
-        </p>
+        <details className="mb-3 text-xs text-gray-500 dark:text-gray-400 sm:text-sm">
+          <summary className="cursor-pointer text-brand-cyan">조건·용어 자세히 보기</summary>
+          <div className="mt-2 space-y-2">
+            <p>
+              같은 종목은 24시간에 한 번만 기록함. 2026-10-25 전에는 ‘4시간 가격 변화 ±5% 이내’
+              조건이 있었음 (첫 알림 3건은 그 사이 급등했다가 되돌아온 경우). 지금은 가격 변화를
+              조건이 아니라 유형으로 기록하고, 4시간 안 최고·최저가도 같이 남김.
+            </p>
+            <p>
+              OI는 롱과 숏이 항상 같은 양이라 방향을 알 수 없어서 단서를 같이 기록함. 개인 롱/숏 =
+              롱 계정 수 ÷ 숏 계정 수, 큰손 롱/숏 = 증거금 상위 20%의 롱 포지션 ÷ 숏 포지션, 테이커
+              = 직전 4시간 시장가 매수량 ÷ 매도량 (1보다 크면 시장가로 사는 쪽이 더 공격적으로
+              들어옴). 2026-10-24 이후 기록부터 있음.
+            </p>
+          </div>
+        </details>
         {alerts.length === 0 ? (
           <p className="panel rounded-2xl p-6 text-center text-sm text-gray-500 dark:text-gray-400">
             아직 조건에 맞는 종목 없음. 매시 5분마다 확인함.
           </p>
         ) : (
-          <div className="panel overflow-x-auto rounded-2xl">
-            <table className="w-full min-w-[1260px] border-collapse text-sm">
-              <thead>
-                <tr className="border-b border-gray-100 text-gray-400 dark:border-gray-800">
-                  <th className="px-4 py-2.5 text-left font-medium">시각</th>
-                  <th className="px-3 py-2.5 text-left font-medium">종목</th>
-                  <th className="px-2 py-2.5 text-left font-medium sm:px-3">유형</th>
-                  <th className="whitespace-nowrap px-2 py-2.5 text-right font-medium sm:px-3">
-                    OI
-                  </th>
-                  <th className="whitespace-nowrap px-2 py-2.5 text-right font-medium sm:px-3">
-                    OI 4시간
-                  </th>
-                  <th className="whitespace-nowrap px-2 py-2.5 text-right font-medium sm:px-3">
-                    가격 4시간
-                  </th>
-                  <th className="whitespace-nowrap px-2 py-2.5 text-right font-medium sm:px-3">
-                    4시간 안 최고·최저
-                  </th>
-                  <th className="whitespace-nowrap px-2 py-2.5 text-right font-medium sm:px-3">
-                    펀딩비
-                  </th>
-                  <th className="whitespace-nowrap px-2 py-2.5 text-right font-medium sm:px-3">
-                    개인 롱/숏
-                  </th>
-                  <th className="whitespace-nowrap px-2 py-2.5 text-right font-medium sm:px-3">
-                    큰손 롱/숏
-                  </th>
-                  <th className="whitespace-nowrap px-2 py-2.5 text-right font-medium sm:px-3">
-                    테이커
-                  </th>
-                  <th className="whitespace-nowrap px-2 py-2.5 text-right font-medium sm:px-3">
-                    알림 가격
-                  </th>
-                  <th className="whitespace-nowrap px-2 py-2.5 text-right font-medium sm:px-3">
-                    72시간 안 최고
-                  </th>
-                  <th className="whitespace-nowrap px-2 py-2.5 text-right font-medium sm:px-3">
-                    72시간 안 최저
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {alerts.map((row) => {
-                  const up = row.max_high_72h === null ? null : row.max_high_72h / row.price - 1;
-                  const down = row.min_low_72h === null ? null : row.min_low_72h / row.price - 1;
-                  const hoursLeft = Math.ceil(
-                    (new Date(row.alerted_at).getTime() + 73 * HOUR - now) / HOUR,
-                  );
-                  return (
-                    <tr
-                      key={row.id}
-                      className="border-b border-brand-cyan/10 last:border-0 hover:bg-brand-cyan/5"
-                    >
-                      <td className="whitespace-nowrap px-3 py-2.5 text-gray-700 dark:text-gray-300 sm:px-4">
-                        {formatKst(row.alerted_at)}
-                      </td>
-                      <td className="whitespace-nowrap px-2 py-2.5 font-medium text-gray-900 dark:text-gray-100 sm:px-3">
-                        {row.symbol.replace(/USDT$/, "")}
-                        {overlap.has(row.symbol) && (
-                          <span className="ml-1.5 rounded bg-amber-50 px-1.5 py-0.5 text-[10px] font-medium text-amber-700 dark:bg-amber-900/30 dark:text-amber-300">
-                            관찰 후보
-                          </span>
-                        )}
-                      </td>
-                      <td className="whitespace-nowrap px-2 py-2.5 text-gray-700 dark:text-gray-300 sm:px-3">
-                        {alertType(row)}
-                      </td>
-                      <td className="whitespace-nowrap px-2 py-2.5 text-right text-gray-700 dark:text-gray-300 sm:px-3">
-                        ${(row.oi_usd / 1e6).toFixed(1)}M
-                      </td>
-                      <td
-                        className={`whitespace-nowrap px-2 py-2.5 text-right sm:px-3 ${upDownColor(row.oi_change_4h)}`}
-                      >
-                        {formatPercent(row.oi_change_4h, 0)}
-                      </td>
-                      <td
-                        className={`whitespace-nowrap px-2 py-2.5 text-right sm:px-3 ${upDownColor(row.price_change_4h)}`}
-                      >
-                        {formatPercent(row.price_change_4h)}
-                      </td>
-                      <td className="whitespace-nowrap px-2 py-2.5 text-right text-gray-700 dark:text-gray-300 sm:px-3">
-                        {row.high_4h === null || row.low_4h === null
-                          ? "—"
-                          : `${formatPercent(row.high_4h / row.price - 1, 0)} / ${formatPercent(row.low_4h / row.price - 1, 0)}`}
-                      </td>
-                      <td className="whitespace-nowrap px-2 py-2.5 text-right text-gray-700 dark:text-gray-300 sm:px-3">
-                        {row.funding_rate === null ? "—" : formatPercent(row.funding_rate, 4)}
-                      </td>
-                      {[row.account_ratio, row.top_position_ratio, row.taker_ratio_4h].map(
-                        (ratio, i) => (
-                          <td
-                            key={i}
-                            className="whitespace-nowrap px-2 py-2.5 text-right text-gray-700 dark:text-gray-300 sm:px-3"
-                          >
-                            {ratio === null ? "—" : ratio.toFixed(2)}
-                          </td>
-                        ),
-                      )}
-                      <td className="whitespace-nowrap px-2 py-2.5 text-right text-gray-700 dark:text-gray-300 sm:px-3">
-                        {Number(row.price.toPrecision(5))}
-                      </td>
-                      <td
-                        className={`whitespace-nowrap px-2 py-2.5 text-right sm:px-3 ${up === null ? "text-gray-400" : upDownColor(up)}`}
-                      >
-                        {up === null
-                          ? `집계 중 (${Math.max(hoursLeft, 1)}시간 뒤)`
-                          : formatPercent(up)}
-                      </td>
-                      <td
-                        className={`whitespace-nowrap px-2 py-2.5 text-right sm:px-3 ${down === null ? "text-gray-400" : upDownColor(down)}`}
-                      >
-                        {down === null ? "—" : formatPercent(down)}
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
+          <OiAlertsTable rows={alertViews} />
         )}
 
         <h2 className="glow-gold mb-1 mt-8 text-base font-bold text-brand-gold sm:text-lg">
           관찰 후보
         </h2>
-        <p className="mb-3 text-xs text-gray-500 dark:text-gray-400 sm:text-sm">
-          조건: 직전 60일 개인 롱/숏 평균 2.5 이상, 큰손 롱/숏 평균 1.5 이상, 30일 하루 거래대금
-          중간값 100만~2000만 달러. 바이낸스 USDT 무기한 519종목의 400일치 분석에서 이 조합은 30일
-          안 펌핑(7일 안 종가 2배) 시작 비율이 약 11%였음 (아무 날 평균 4.9%). 10번 중 1번꼴이라
-          매매 신호가 아니라 지켜볼 코인을 좁히는 용도임. 매일 한 번 갱신함.
+        <p className="mb-2 text-xs text-gray-500 dark:text-gray-400 sm:text-sm">
+          개인·큰손 롱숏이 한쪽으로 쏠렸고 거래대금이 작은 코인을 매일 추림. 10번 중 1번꼴이라 매매
+          신호가 아니라 지켜볼 코인을 좁히는 용도임.
         </p>
+        <details className="mb-2 text-xs text-gray-500 dark:text-gray-400 sm:text-sm">
+          <summary className="cursor-pointer text-brand-cyan">조건 자세히 보기</summary>
+          <p className="mt-2">
+            조건: 직전 60일 개인 롱/숏 평균 2.5 이상, 큰손 롱/숏 평균 1.5 이상, 30일 하루 거래대금
+            중간값 100만~2000만 달러. 바이낸스 USDT 무기한 519종목의 400일치 분석에서 이 조합은 30일
+            안 펌핑(7일 안 종가 2배) 시작 비율이 약 11%였음 (아무 날 평균 4.9%). 매일 한 번 갱신함.
+          </p>
+        </details>
+        {watchlist.length > 0 && (
+          <p className="mb-3 text-sm font-medium text-gray-300">
+            기준일 {watchlist[0].date} (UTC 일봉까지 계산) · {watchlist.length}종목
+          </p>
+        )}
         {watchlist.length === 0 ? (
           <p className="panel rounded-2xl p-6 text-center text-sm text-gray-500 dark:text-gray-400">
             아직 기록 없음.
           </p>
         ) : (
-          <div className="panel overflow-x-auto rounded-2xl">
+          <div className="panel rounded-2xl">
             <table className="w-full border-collapse text-sm">
               <thead>
                 <tr className="border-b border-gray-100 text-gray-400 dark:border-gray-800">
                   <th className="px-4 py-2.5 text-left font-medium">종목</th>
-                  <th className="whitespace-nowrap px-2 py-2.5 text-right font-medium sm:px-3">
-                    개인 롱/숏
+                  <th className="whitespace-nowrap px-1 py-2.5 text-right font-medium sm:px-3">
+                    개인
+                    <br className="sm:hidden" /> 롱/숏
                   </th>
-                  <th className="whitespace-nowrap px-2 py-2.5 text-right font-medium sm:px-3">
-                    큰손 롱/숏
+                  <th className="whitespace-nowrap px-1 py-2.5 text-right font-medium sm:px-3">
+                    큰손
+                    <br className="sm:hidden" /> 롱/숏
                   </th>
-                  <th className="whitespace-nowrap px-2 py-2.5 text-right font-medium sm:px-3">
-                    거래대금
+                  <th className="whitespace-nowrap px-1 py-2.5 text-right font-medium sm:px-3">
+                    거래
+                    <br className="sm:hidden" />
+                    대금
                   </th>
-                  <th className="whitespace-nowrap px-2 py-2.5 text-right font-medium sm:px-3">
-                    종가
-                  </th>
+                  <th className="px-1 py-2.5 text-right font-medium sm:px-3">종가</th>
                 </tr>
               </thead>
               <tbody>
@@ -364,24 +347,24 @@ export default async function MmPage() {
                     key={row.id}
                     className="border-b border-brand-cyan/10 last:border-0 hover:bg-brand-cyan/5"
                   >
-                    <td className="whitespace-nowrap px-3 py-2.5 font-medium text-gray-900 dark:text-gray-100 sm:px-4">
+                    <td className="break-words px-2 py-2.5 font-medium text-gray-900 dark:text-gray-100 sm:px-4">
                       {row.symbol.replace(/USDT$/, "")}
                       {overlap.has(row.symbol) && (
-                        <span className="ml-1.5 rounded bg-amber-50 px-1.5 py-0.5 text-[10px] font-medium text-amber-700 dark:bg-amber-900/30 dark:text-amber-300">
+                        <span className="ml-1.5 inline-block whitespace-nowrap rounded bg-amber-50 px-1.5 py-0.5 text-[10px] font-medium text-amber-700 dark:bg-amber-900/30 dark:text-amber-300">
                           OI 알림
                         </span>
                       )}
                     </td>
-                    <td className="whitespace-nowrap px-2 py-2.5 text-right text-gray-700 dark:text-gray-300 sm:px-3">
+                    <td className="whitespace-nowrap px-1 py-2.5 text-right text-gray-700 dark:text-gray-300 sm:px-3">
                       {row.account_ratio_60d.toFixed(2)}
                     </td>
-                    <td className="whitespace-nowrap px-2 py-2.5 text-right text-gray-700 dark:text-gray-300 sm:px-3">
+                    <td className="whitespace-nowrap px-1 py-2.5 text-right text-gray-700 dark:text-gray-300 sm:px-3">
                       {row.top_ratio_60d.toFixed(2)}
                     </td>
-                    <td className="whitespace-nowrap px-2 py-2.5 text-right text-gray-700 dark:text-gray-300 sm:px-3">
+                    <td className="whitespace-nowrap px-1 py-2.5 text-right text-gray-700 dark:text-gray-300 sm:px-3">
                       ${(row.volume_30d / 1e6).toFixed(1)}M
                     </td>
-                    <td className="whitespace-nowrap px-2 py-2.5 text-right text-gray-700 dark:text-gray-300 sm:px-3">
+                    <td className="whitespace-nowrap px-1 py-2.5 text-right text-gray-700 dark:text-gray-300 sm:px-3">
                       {Number(row.price.toPrecision(5))}
                     </td>
                   </tr>
@@ -390,199 +373,65 @@ export default async function MmPage() {
             </table>
           </div>
         )}
-        {watchlist.length > 0 && (
-          <p className="mt-2 text-xs text-gray-400 dark:text-gray-500">
-            {watchlist[0].date} (UTC) 일봉까지 계산, {watchlist.length}종목.
-          </p>
-        )}
-
         <h3 className="mb-1 mt-6 text-sm font-bold text-gray-900 dark:text-gray-100 sm:text-base">
           지난 후보 결과
         </h3>
-        <p className="mb-3 text-xs text-gray-500 dark:text-gray-400 sm:text-sm">
-          후보로 기록된 날로부터 38일이 지나면 결과를 채움 (펌핑한 것과 안 한 것 모두). 펌핑 = 다음
-          날부터 30일 안의 어느 날, 그날 종가 대비 이후 7일 안 종가 2배. 최고 종가 = 다음 날부터
-          37일 안 가장 높은 종가. 같은 종목이 매일 다시 기록되므로 건수는 날짜 기준임.
+        <p className="mb-2 text-xs text-gray-500 dark:text-gray-400 sm:text-sm">
+          후보가 된 지 38일이 지나면 30일 안에 펌핑했는지 채움 (펌핑한 것과 안 한 것 모두).
           {watchlistHit.done > 0 &&
             ` 지금까지 ${watchlistHit.done}건 중 ${watchlistHit.pumped}건 펌핑 (${((watchlistHit.pumped / watchlistHit.done) * 100).toFixed(1)}%, 분석 때 약 11%·전체 평균 4.9%).`}
         </p>
+        <details className="mb-3 text-xs text-gray-500 dark:text-gray-400 sm:text-sm">
+          <summary className="cursor-pointer text-brand-cyan">기준 자세히 보기</summary>
+          <p className="mt-2">
+            펌핑 = 다음 날부터 30일 안의 어느 날, 그날 종가 대비 이후 7일 안 종가 2배. 최고 종가 =
+            다음 날부터 37일 안 가장 높은 종가. 같은 종목이 매일 다시 기록되므로 건수는 날짜 기준임.
+          </p>
+        </details>
         {watchlistResults.length === 0 ? (
           <p className="panel rounded-2xl p-6 text-center text-sm text-gray-500 dark:text-gray-400">
             첫 결과는 2026-12-01 무렵부터 나옴 (2026-10-23 후보 + 38일).
           </p>
         ) : (
-          <div className="panel overflow-x-auto rounded-2xl">
-            <table className="w-full border-collapse text-sm">
-              <thead>
-                <tr className="border-b border-gray-100 text-gray-400 dark:border-gray-800">
-                  <th className="px-4 py-2.5 text-left font-medium">기준일</th>
-                  <th className="whitespace-nowrap px-2 py-2.5 text-left font-medium sm:px-3">
-                    종목
-                  </th>
-                  <th className="whitespace-nowrap px-2 py-2.5 text-right font-medium sm:px-3">
-                    개인 롱/숏
-                  </th>
-                  <th className="whitespace-nowrap px-2 py-2.5 text-right font-medium sm:px-3">
-                    큰손 롱/숏
-                  </th>
-                  <th className="whitespace-nowrap px-2 py-2.5 text-right font-medium sm:px-3">
-                    종가
-                  </th>
-                  <th className="whitespace-nowrap px-2 py-2.5 text-right font-medium sm:px-3">
-                    37일 안 최고 종가
-                  </th>
-                  <th className="whitespace-nowrap px-2 py-2.5 text-right font-medium sm:px-3">
-                    30일 안 펌핑
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {watchlistResults.map((row) => {
-                  const best =
-                    row.max_close_37d === null ? null : row.max_close_37d / row.price - 1;
-                  return (
-                    <tr
-                      key={row.id}
-                      className="border-b border-brand-cyan/10 last:border-0 hover:bg-brand-cyan/5"
-                    >
-                      <td className="whitespace-nowrap px-3 py-2.5 text-gray-700 dark:text-gray-300 sm:px-4">
-                        {row.date}
-                      </td>
-                      <td className="whitespace-nowrap px-2 py-2.5 font-medium text-gray-900 dark:text-gray-100 sm:px-3">
-                        {row.symbol.replace(/USDT$/, "")}
-                      </td>
-                      <td className="whitespace-nowrap px-2 py-2.5 text-right text-gray-700 dark:text-gray-300 sm:px-3">
-                        {row.account_ratio_60d.toFixed(2)}
-                      </td>
-                      <td className="whitespace-nowrap px-2 py-2.5 text-right text-gray-700 dark:text-gray-300 sm:px-3">
-                        {row.top_ratio_60d.toFixed(2)}
-                      </td>
-                      <td className="whitespace-nowrap px-2 py-2.5 text-right text-gray-700 dark:text-gray-300 sm:px-3">
-                        {Number(row.price.toPrecision(5))}
-                      </td>
-                      <td
-                        className={`whitespace-nowrap px-2 py-2.5 text-right sm:px-3 ${best === null ? "text-gray-400" : upDownColor(best)}`}
-                      >
-                        {formatPercent(best)}
-                      </td>
-                      <td
-                        className={`whitespace-nowrap px-2 py-2.5 text-right font-medium sm:px-3 ${row.pumped_30d ? "text-red-500" : "text-gray-400"}`}
-                      >
-                        {row.pumped_30d ? "펌핑" : "아님"}
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
+          <PastCandidatesTable rows={pastCandidates} />
         )}
 
         <h2 className="glow-gold mb-1 mt-8 text-base font-bold text-brand-gold sm:text-lg">
           체인 보유자 쏠림
         </h2>
-        <p className="mb-3 text-xs text-gray-500 dark:text-gray-400 sm:text-sm">
-          관찰 후보와 OI 급증 알림 코인의 토큰을
-          BSC·이더리움·Base·Arbitrum·Polygon·Avalanche·Optimism·솔라나에서 추적해, 종목마다 &quot;큰
-          지갑 100개가 7일 동안 모았나, 내보냈나&quot;를 가격 움직임과 같이 봄. 모든 %는 CoinGecko
-          유통량 대비이고, 컨트랙트(DEX 풀·브리지 등)는 빼고 셈.
+        <p className="mb-2 text-xs text-gray-500 dark:text-gray-400 sm:text-sm">
+          큰 지갑 100개가 7일 동안 모았나, 내보냈나를 가격 움직임과 같이 봄.
         </p>
-        <ul className="mb-3 list-disc space-y-1 pl-5 text-xs text-gray-500 dark:text-gray-400 sm:text-sm">
+        <ul className="mb-2 list-disc space-y-1 pl-5 text-xs text-gray-500 dark:text-gray-400 sm:text-sm">
           <li>
-            <span className="font-medium text-gray-700 dark:text-gray-300">조용한 매집</span> — 7일
-            동안 순매집 상위 100개 지갑이 유통량의 +0.5%p 이상 더 모았는데 가격은 ±10% 안.
+            <span className="font-medium text-red-500">조용한 매집</span> — 큰 지갑 100개가 유통량의
+            0.5%p 이상 더 모았는데 가격은 ±10% 안 (움직이기 전 매집 흔적).
           </li>
           <li>
-            <span className="font-medium text-gray-700 dark:text-gray-300">분산</span> — 7일 동안
-            잔고 상위 100개 지갑 보유가 유통량의 0.5%p 이상 줄었는데 가격은 오름.
+            <span className="font-medium text-blue-500">분산</span> — 큰 지갑 100개 보유가 0.5%p
+            이상 줄었는데 가격은 오름 (오른 가격에 물량을 넘기는 중).
           </li>
           <li>
-            검증 전 규칙임. 상태마다 이후 30일 안 펌핑 여부를 기록해 맞는지 확인 중. 솔라나 외
-            체인은 추적 시작 뒤 움직인 지갑만 보이고, 거래소 지갑이 섞여 있을 수 있음 (확인해서 빼는
-            중).
+            <span className="font-medium text-gray-300">중립</span> — 큰 변화 없음. 7일치가 쌓이기
+            전에는 판단하지 않음.
           </li>
         </ul>
+        <details className="mb-3 text-xs text-gray-500 dark:text-gray-400 sm:text-sm">
+          <summary className="cursor-pointer text-brand-cyan">추적 범위·주의 자세히 보기</summary>
+          <p className="mt-2">
+            관찰 후보와 OI 급증 알림 코인의 토큰을
+            BSC·이더리움·Base·Arbitrum·Polygon·Avalanche·Optimism·솔라나에서 추적함. 모든 %는
+            CoinGecko 유통량 대비이고, 컨트랙트(DEX 풀·브리지 등)는 빼고 셈. 검증 전 규칙이라
+            상태마다 이후 30일 안 펌핑 여부를 기록해 맞는지 확인 중. 솔라나 외 체인은 추적 시작 뒤
+            움직인 지갑만 보이고, 거래소 지갑이 섞여 있을 수 있음 (확인해서 빼는 중).
+          </p>
+        </details>
         {holderCoins.length === 0 ? (
           <p className="panel rounded-2xl p-6 text-center text-sm text-gray-500 dark:text-gray-400">
             2026-10-26 첫 기록 예정. 상태 판단은 7일치가 쌓인 2026-11-01부터.
           </p>
         ) : (
-          <div className="panel overflow-x-auto rounded-2xl">
-            <table className="w-full min-w-[1100px] border-collapse text-sm">
-              <thead>
-                <tr className="border-b border-gray-100 text-gray-400 dark:border-gray-800">
-                  <th className="px-4 py-2.5 text-left font-medium">종목</th>
-                  <th className="whitespace-nowrap px-2 py-2.5 text-left font-medium sm:px-3">
-                    상태
-                  </th>
-                  <th className="whitespace-nowrap px-2 py-2.5 text-left font-medium sm:px-3">
-                    읽는 법
-                  </th>
-                  <th className="whitespace-nowrap px-2 py-2.5 text-right font-medium sm:px-3">
-                    순매집 7일
-                  </th>
-                  <th className="whitespace-nowrap px-2 py-2.5 text-right font-medium sm:px-3">
-                    보유 7일
-                  </th>
-                  <th className="whitespace-nowrap px-2 py-2.5 text-right font-medium sm:px-3">
-                    가격 7일
-                  </th>
-                  <th className="whitespace-nowrap px-2 py-2.5 text-right font-medium sm:px-3">
-                    상위 100 보유
-                  </th>
-                  <th className="whitespace-nowrap px-2 py-2.5 text-right font-medium sm:px-3">
-                    새 지갑
-                  </th>
-                  <th className="whitespace-nowrap px-2 py-2.5 text-left font-medium sm:px-3">
-                    체인
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {holderCoins.map((row) => (
-                  <tr
-                    key={row.id}
-                    className="border-b border-brand-cyan/10 last:border-0 hover:bg-brand-cyan/5"
-                  >
-                    <td className="whitespace-nowrap px-3 py-2.5 font-medium text-gray-900 dark:text-gray-100 sm:px-4">
-                      {row.symbol.replace(/USDT$/, "")}
-                    </td>
-                    <td
-                      className={`whitespace-nowrap px-2 py-2.5 font-medium sm:px-3 ${row.status === "조용한 매집" ? "text-red-500" : row.status === "분산" ? "text-blue-500" : "text-gray-400"}`}
-                    >
-                      {row.status}
-                    </td>
-                    <td className="px-2 py-2.5 text-gray-700 dark:text-gray-300 sm:px-3">
-                      {holderReason(row)}
-                    </td>
-                    <td className="whitespace-nowrap px-2 py-2.5 text-right text-gray-700 dark:text-gray-300 sm:px-3">
-                      {formatPoint(row.net100_change_7d)}
-                    </td>
-                    <td className="whitespace-nowrap px-2 py-2.5 text-right text-gray-700 dark:text-gray-300 sm:px-3">
-                      {formatPoint(row.holder100_change_7d)}
-                    </td>
-                    <td className="whitespace-nowrap px-2 py-2.5 text-right text-gray-700 dark:text-gray-300 sm:px-3">
-                      {formatPercent(row.price_change_7d, 0)}
-                    </td>
-                    <td className="whitespace-nowrap px-2 py-2.5 text-right text-gray-700 dark:text-gray-300 sm:px-3">
-                      {row.circulating_supply
-                        ? `${((row.holder100_amount / row.circulating_supply) * 100).toFixed(1)}%`
-                        : "—"}
-                    </td>
-                    <td className="whitespace-nowrap px-2 py-2.5 text-right text-gray-700 dark:text-gray-300 sm:px-3">
-                      {row.new_wallets.toLocaleString()}
-                    </td>
-                    <td className="whitespace-nowrap px-2 py-2.5 text-gray-700 dark:text-gray-300 sm:px-3">
-                      {row.chains
-                        .split(",")
-                        .map((chain) => CHAIN_NAMES[chain] ?? chain)
-                        .join("·")}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <HolderTable rows={holderViews} />
         )}
         <p className="mt-2 text-xs text-gray-400 dark:text-gray-500">
           {holderCoins.length > 0 &&
