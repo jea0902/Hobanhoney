@@ -52,7 +52,10 @@ export default async function LogsPage({ searchParams }: { searchParams: { page?
 
       <ul className="flex flex-col gap-2">
         {logs.map((log) => (
-          <li key={log.id} className="panel rounded-xl p-3 text-sm">
+          <li
+            key={log.id}
+            className="rounded-xl panel p-3 text-sm"
+          >
             <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
               <span
                 className={`rounded-md px-2 py-0.5 text-xs font-bold ${
