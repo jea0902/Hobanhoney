@@ -92,9 +92,11 @@ export default function OiAlertsTable({ rows }: { rows: OiAlertView[] }) {
             <tr className="whitespace-nowrap border-b border-brand-cyan/20 text-xs text-gray-500 dark:text-gray-400">
               <th className="w-24 px-2 py-2.5 text-left font-medium lg:w-[104px]">시각</th>
               <th className="px-1.5 py-2.5 text-left font-medium lg:w-[116px] lg:px-2">종목</th>
-              <th className="w-14 px-1.5 py-2.5 text-left font-medium lg:px-2">유형</th>
+              <th className="w-11 px-1.5 py-2.5 text-left font-medium lg:w-14 lg:px-2">유형</th>
               <th className="hidden px-2 py-2.5 text-right font-medium lg:table-cell">OI</th>
-              <th className="px-1.5 py-2.5 text-right font-medium lg:px-2">4시간 OI</th>
+              <th className="w-16 px-1.5 py-2.5 text-right font-medium lg:w-auto lg:px-2">
+                4시간 OI
+              </th>
               <th className="hidden px-2 py-2.5 text-right font-medium lg:table-cell">
                 4시간 가격
               </th>
@@ -124,10 +126,10 @@ export default function OiAlertsTable({ rows }: { rows: OiAlertView[] }) {
                   className="cursor-pointer border-b border-brand-cyan/10 hover:bg-brand-cyan/5"
                 >
                   <td className={`whitespace-nowrap px-2 py-2.5 ${MUTED}`}>{row.time}</td>
-                  <td className="whitespace-nowrap px-1.5 py-2.5 font-medium text-gray-100 lg:px-2">
+                  <td className="break-words px-1.5 py-2.5 font-medium text-gray-100 lg:px-2">
                     {row.symbol}
                     {row.overlap && (
-                      <span className="ml-1 rounded bg-amber-900/30 px-1 py-0.5 text-[10px] text-amber-300">
+                      <span className="ml-1 inline-block whitespace-nowrap rounded bg-amber-900/30 px-1 py-0.5 text-[10px] text-amber-300">
                         후보
                       </span>
                     )}
@@ -163,7 +165,7 @@ export default function OiAlertsTable({ rows }: { rows: OiAlertView[] }) {
                     className="border-b border-brand-cyan/10 bg-brand-cyan/5"
                   >
                     <td colSpan={12} className="px-3 py-3">
-                      <dl className="grid grid-cols-2 gap-x-6 gap-y-1.5 text-xs sm:grid-cols-3 lg:grid-cols-2">
+                      <dl className="grid grid-cols-1 gap-x-6 gap-y-1.5 text-xs min-[400px]:grid-cols-2 sm:grid-cols-3 lg:grid-cols-2">
                         <Detail label="4시간 안 최고 / 최저" lgHidden={false}>
                           {row.high4h === null || row.low4h === null
                             ? "—"

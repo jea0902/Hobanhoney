@@ -149,7 +149,7 @@ export default async function MmPage() {
   return (
     <div className="min-h-screen pb-14 lg:pb-0 lg:pl-56">
       <Navbar active="mm" />
-      <main className="mx-auto max-w-6xl px-6 pb-10 pt-6">
+      <main className="mx-auto max-w-6xl px-4 pb-10 pt-6 sm:px-6">
         <h1 className="glow-gold mb-1 text-base font-bold text-brand-gold sm:text-lg">
           급등 코인 후보 · MM 펌핑 추적
         </h1>
@@ -199,20 +199,14 @@ export default async function MmPage() {
             <p className="mt-1 text-xs text-gray-400">비교 종목 {controlStats.count}건</p>
           </div>
         </div>
-        <div className="panel mb-2 overflow-x-auto rounded-2xl">
+        <div className="panel mb-2 rounded-2xl">
           <table className="w-full border-collapse text-sm">
             <thead>
               <tr className="border-b border-gray-100 text-gray-400 dark:border-gray-800">
                 <th className="px-4 py-2.5 text-left font-medium">구분</th>
-                <th className="whitespace-nowrap px-2 py-2.5 text-right font-medium sm:px-3">
-                  건수
-                </th>
-                <th className="whitespace-nowrap px-2 py-2.5 text-right font-medium sm:px-3">
-                  30% 이상 오른 비율
-                </th>
-                <th className="whitespace-nowrap px-2 py-2.5 text-right font-medium sm:px-3">
-                  2배 이상 오른 비율
-                </th>
+                <th className="px-1 py-2.5 text-right font-medium sm:px-3">건수</th>
+                <th className="px-1 py-2.5 text-right font-medium sm:px-3">30% 이상 오른 비율</th>
+                <th className="px-1 py-2.5 text-right font-medium sm:px-3">2배 이상 오른 비율</th>
               </tr>
             </thead>
             <tbody>
@@ -225,16 +219,16 @@ export default async function MmPage() {
                   key={label}
                   className="border-b border-brand-cyan/10 last:border-0 hover:bg-brand-cyan/5"
                 >
-                  <td className="whitespace-nowrap px-3 py-2.5 text-gray-700 dark:text-gray-300 sm:px-4">
+                  <td className="whitespace-nowrap px-2 py-2.5 text-gray-700 dark:text-gray-300 sm:px-4">
                     {label}
                   </td>
-                  <td className="whitespace-nowrap px-2 py-2.5 text-right text-gray-700 dark:text-gray-300 sm:px-3">
+                  <td className="whitespace-nowrap px-1 py-2.5 text-right text-gray-700 dark:text-gray-300 sm:px-3">
                     {stats.count}건
                   </td>
-                  <td className="whitespace-nowrap px-2 py-2.5 text-right text-gray-700 dark:text-gray-300 sm:px-3">
+                  <td className="whitespace-nowrap px-1 py-2.5 text-right text-gray-700 dark:text-gray-300 sm:px-3">
                     {formatShare(stats.hit30)}
                   </td>
-                  <td className="whitespace-nowrap px-2 py-2.5 text-right text-gray-700 dark:text-gray-300 sm:px-3">
+                  <td className="whitespace-nowrap px-1 py-2.5 text-right text-gray-700 dark:text-gray-300 sm:px-3">
                     {formatShare(stats.hit100)}
                   </td>
                 </tr>
@@ -308,23 +302,25 @@ export default async function MmPage() {
             아직 기록 없음.
           </p>
         ) : (
-          <div className="panel overflow-x-auto rounded-2xl">
+          <div className="panel rounded-2xl">
             <table className="w-full border-collapse text-sm">
               <thead>
                 <tr className="border-b border-gray-100 text-gray-400 dark:border-gray-800">
                   <th className="px-4 py-2.5 text-left font-medium">종목</th>
-                  <th className="whitespace-nowrap px-2 py-2.5 text-right font-medium sm:px-3">
-                    개인 롱/숏
+                  <th className="whitespace-nowrap px-1 py-2.5 text-right font-medium sm:px-3">
+                    개인
+                    <br className="sm:hidden" /> 롱/숏
                   </th>
-                  <th className="whitespace-nowrap px-2 py-2.5 text-right font-medium sm:px-3">
-                    큰손 롱/숏
+                  <th className="whitespace-nowrap px-1 py-2.5 text-right font-medium sm:px-3">
+                    큰손
+                    <br className="sm:hidden" /> 롱/숏
                   </th>
-                  <th className="whitespace-nowrap px-2 py-2.5 text-right font-medium sm:px-3">
-                    거래대금
+                  <th className="whitespace-nowrap px-1 py-2.5 text-right font-medium sm:px-3">
+                    거래
+                    <br className="sm:hidden" />
+                    대금
                   </th>
-                  <th className="whitespace-nowrap px-2 py-2.5 text-right font-medium sm:px-3">
-                    종가
-                  </th>
+                  <th className="px-1 py-2.5 text-right font-medium sm:px-3">종가</th>
                 </tr>
               </thead>
               <tbody>
@@ -333,24 +329,24 @@ export default async function MmPage() {
                     key={row.id}
                     className="border-b border-brand-cyan/10 last:border-0 hover:bg-brand-cyan/5"
                   >
-                    <td className="whitespace-nowrap px-3 py-2.5 font-medium text-gray-900 dark:text-gray-100 sm:px-4">
+                    <td className="break-words px-2 py-2.5 font-medium text-gray-900 dark:text-gray-100 sm:px-4">
                       {row.symbol.replace(/USDT$/, "")}
                       {overlap.has(row.symbol) && (
-                        <span className="ml-1.5 rounded bg-amber-50 px-1.5 py-0.5 text-[10px] font-medium text-amber-700 dark:bg-amber-900/30 dark:text-amber-300">
+                        <span className="ml-1.5 inline-block whitespace-nowrap rounded bg-amber-50 px-1.5 py-0.5 text-[10px] font-medium text-amber-700 dark:bg-amber-900/30 dark:text-amber-300">
                           OI 알림
                         </span>
                       )}
                     </td>
-                    <td className="whitespace-nowrap px-2 py-2.5 text-right text-gray-700 dark:text-gray-300 sm:px-3">
+                    <td className="whitespace-nowrap px-1 py-2.5 text-right text-gray-700 dark:text-gray-300 sm:px-3">
                       {row.account_ratio_60d.toFixed(2)}
                     </td>
-                    <td className="whitespace-nowrap px-2 py-2.5 text-right text-gray-700 dark:text-gray-300 sm:px-3">
+                    <td className="whitespace-nowrap px-1 py-2.5 text-right text-gray-700 dark:text-gray-300 sm:px-3">
                       {row.top_ratio_60d.toFixed(2)}
                     </td>
-                    <td className="whitespace-nowrap px-2 py-2.5 text-right text-gray-700 dark:text-gray-300 sm:px-3">
+                    <td className="whitespace-nowrap px-1 py-2.5 text-right text-gray-700 dark:text-gray-300 sm:px-3">
                       ${(row.volume_30d / 1e6).toFixed(1)}M
                     </td>
-                    <td className="whitespace-nowrap px-2 py-2.5 text-right text-gray-700 dark:text-gray-300 sm:px-3">
+                    <td className="whitespace-nowrap px-1 py-2.5 text-right text-gray-700 dark:text-gray-300 sm:px-3">
                       {Number(row.price.toPrecision(5))}
                     </td>
                   </tr>
@@ -425,21 +421,11 @@ export default async function MmPage() {
                   <th className="whitespace-nowrap px-2 py-2.5 text-left font-medium sm:px-3">
                     상태
                   </th>
-                  <th className="whitespace-nowrap px-2 py-2.5 text-right font-medium sm:px-3">
-                    순매집 7일
-                  </th>
-                  <th className="whitespace-nowrap px-2 py-2.5 text-right font-medium sm:px-3">
-                    보유 7일
-                  </th>
-                  <th className="whitespace-nowrap px-2 py-2.5 text-right font-medium sm:px-3">
-                    가격 7일
-                  </th>
-                  <th className="whitespace-nowrap px-2 py-2.5 text-right font-medium sm:px-3">
-                    상위 100 보유
-                  </th>
-                  <th className="whitespace-nowrap px-2 py-2.5 text-right font-medium sm:px-3">
-                    새 지갑
-                  </th>
+                  <th className="px-1 py-2.5 text-right font-medium sm:px-3">순매집 7일</th>
+                  <th className="px-1 py-2.5 text-right font-medium sm:px-3">보유 7일</th>
+                  <th className="px-1 py-2.5 text-right font-medium sm:px-3">가격 7일</th>
+                  <th className="px-1 py-2.5 text-right font-medium sm:px-3">상위 100 보유</th>
+                  <th className="px-1 py-2.5 text-right font-medium sm:px-3">새 지갑</th>
                   <th className="whitespace-nowrap px-2 py-2.5 text-left font-medium sm:px-3">
                     체인
                   </th>
@@ -451,7 +437,7 @@ export default async function MmPage() {
                     key={row.id}
                     className="border-b border-brand-cyan/10 last:border-0 hover:bg-brand-cyan/5"
                   >
-                    <td className="whitespace-nowrap px-3 py-2.5 font-medium text-gray-900 dark:text-gray-100 sm:px-4">
+                    <td className="break-words px-2 py-2.5 font-medium text-gray-900 dark:text-gray-100 sm:px-4">
                       {row.symbol.replace(/USDT$/, "")}
                     </td>
                     <td
@@ -460,21 +446,21 @@ export default async function MmPage() {
                     >
                       {row.status}
                     </td>
-                    <td className="whitespace-nowrap px-2 py-2.5 text-right text-gray-700 dark:text-gray-300 sm:px-3">
+                    <td className="whitespace-nowrap px-1 py-2.5 text-right text-gray-700 dark:text-gray-300 sm:px-3">
                       {formatPoint(row.net100_change_7d)}
                     </td>
-                    <td className="whitespace-nowrap px-2 py-2.5 text-right text-gray-700 dark:text-gray-300 sm:px-3">
+                    <td className="whitespace-nowrap px-1 py-2.5 text-right text-gray-700 dark:text-gray-300 sm:px-3">
                       {formatPoint(row.holder100_change_7d)}
                     </td>
-                    <td className="whitespace-nowrap px-2 py-2.5 text-right text-gray-700 dark:text-gray-300 sm:px-3">
+                    <td className="whitespace-nowrap px-1 py-2.5 text-right text-gray-700 dark:text-gray-300 sm:px-3">
                       {formatPercent(row.price_change_7d, 0)}
                     </td>
-                    <td className="whitespace-nowrap px-2 py-2.5 text-right text-gray-700 dark:text-gray-300 sm:px-3">
+                    <td className="whitespace-nowrap px-1 py-2.5 text-right text-gray-700 dark:text-gray-300 sm:px-3">
                       {row.circulating_supply
                         ? `${((row.holder100_amount / row.circulating_supply) * 100).toFixed(1)}%`
                         : "—"}
                     </td>
-                    <td className="whitespace-nowrap px-2 py-2.5 text-right text-gray-700 dark:text-gray-300 sm:px-3">
+                    <td className="whitespace-nowrap px-1 py-2.5 text-right text-gray-700 dark:text-gray-300 sm:px-3">
                       {row.new_wallets.toLocaleString()}
                     </td>
                     <td className="whitespace-nowrap px-2 py-2.5 text-gray-700 dark:text-gray-300 sm:px-3">
