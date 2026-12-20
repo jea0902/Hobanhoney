@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Pagination from "@/components/mm/Pagination";
 
 // 서버(mm/page.tsx)에서 계산해서 넘기는 한 줄치 값. 클라이언트 번들에 DB 코드를 넣지 않으려고 숫자만 받는다.
 export interface OiAlertView {
@@ -43,13 +44,6 @@ function ratioText(value: number | null) {
 
 const CELL = "whitespace-nowrap px-1.5 py-2.5 text-right lg:px-2";
 const MUTED = "text-gray-700 dark:text-gray-300";
-
-// 보이는 페이지 번호: 현재 페이지 앞뒤 2개 + 처음·끝
-function pageNumbers(current: number, last: number) {
-  const numbers = new Set([1, last]);
-  for (let n = current - 2; n <= current + 2; n++) if (n >= 1 && n <= last) numbers.add(n);
-  return [...numbers].sort((a, b) => a - b);
-}
 
 export default function OiAlertsTable({ rows }: { rows: OiAlertView[] }) {
   const [date, setDate] = useState("");
@@ -214,32 +208,14 @@ export default function OiAlertsTable({ rows }: { rows: OiAlertView[] }) {
         </table>
       </div>
 
-      {lastPage > 1 && (
-        <nav
-          className="mt-3 flex flex-wrap items-center justify-center gap-1 text-sm"
-          aria-label="페이지"
-        >
-          {pageNumbers(current, lastPage).map((n, i, all) => (
-            <span key={n} className="flex items-center gap-1">
-              {i > 0 && n - all[i - 1] > 1 && <span className="text-gray-500">…</span>}
-              <button
-                type="button"
-                onClick={() => {
-                  setPage(n);
-                  setOpenId(null);
-                }}
-                className={`min-w-8 rounded-lg px-2 py-1 ${
-                  n === current
-                    ? "bg-brand-cyan font-semibold text-gray-950"
-                    : "border border-gray-700 text-gray-300 hover:border-brand-cyan"
-                }`}
-              >
-                {n}
-              </button>
-            </span>
-          ))}
-        </nav>
-      )}
+      <Pagination
+        current={current}
+        last={lastPage}
+        onChange={(n) => {
+          setPage(n);
+          setOpenId(null);
+        }}
+      />
     </div>
   );
 }
