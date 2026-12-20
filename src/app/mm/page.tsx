@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Navbar from "@/components/home/Navbar";
 import Footer from "@/components/home/Footer";
+import OiAlertsTable from "@/components/mm/OiAlertsTable";
+import type { OiAlertView } from "@/components/mm/OiAlertsTable";
 import { ALERT_TYPES, alertType, getOiAlerts, summarize } from "@/lib/oiAlerts";
 import { getLatestWatchlist, getWatchlistHitRate, getWatchlistResults } from "@/lib/mmWatchlist";
 import { getHolderStatusResults, getLatestHolderCoins } from "@/lib/holderCoinDaily";
@@ -108,6 +110,27 @@ export default async function MmPage() {
       .map((r) => r.symbol)
       .filter((symbol) => watchSymbols.has(symbol)),
   );
+  const alertViews: OiAlertView[] = alerts.map((row) => ({
+    id: row.id,
+    time: formatKst(row.alerted_at),
+    date: new Date(new Date(row.alerted_at).getTime() + 9 * HOUR).toISOString().slice(0, 10),
+    symbol: row.symbol.replace(/USDT$/, ""),
+    overlap: overlap.has(row.symbol),
+    type: alertType(row),
+    oiMillion: row.oi_usd / 1e6,
+    oiChange: row.oi_change_4h,
+    priceChange: row.price_change_4h,
+    high4h: row.high_4h,
+    low4h: row.low_4h,
+    funding: row.funding_rate,
+    account: row.account_ratio,
+    top: row.top_position_ratio,
+    taker: row.taker_ratio_4h,
+    price: row.price,
+    up: row.max_high_72h === null ? null : row.max_high_72h / row.price - 1,
+    down: row.min_low_72h === null ? null : row.min_low_72h / row.price - 1,
+    hoursLeft: Math.ceil((new Date(row.alerted_at).getTime() + 73 * HOUR - now) / HOUR),
+  }));
   const holderCoins = await getLatestHolderCoins();
   const holderResults = await getHolderStatusResults();
 
@@ -186,143 +209,31 @@ export default async function MmPage() {
         <h2 className="glow-gold mb-1 text-base font-bold text-brand-gold sm:text-lg">
           최근 OI 급증 알림
         </h2>
-        <p className="mb-3 text-xs text-gray-500 dark:text-gray-400 sm:text-sm">
-          조건: 4시간 동안 OI(달러 기준) +30% 이상, OI 100만 달러 이상. 같은 종목은 24시간에 한 번만
-          기록함. 2026-10-25 전에는 ‘4시간 가격 변화 ±5% 이내’ 조건이 있었음 (첫 알림 3건은 그 사이
-          급등했다가 되돌아온 경우). 지금은 가격 변화를 조건이 아니라 유형으로 기록하고, 4시간 안
-          최고·최저가도 같이 남김.
+        <p className="mb-2 text-xs text-gray-500 dark:text-gray-400 sm:text-sm">
+          4시간 동안 OI(미결제약정)가 30% 이상 늘고 OI가 100만 달러 이상인 코인을 매시간 기록함.
         </p>
-        <p className="mb-3 text-xs text-gray-500 dark:text-gray-400 sm:text-sm">
-          OI는 롱과 숏이 항상 같은 양이라 방향을 알 수 없어서 단서를 같이 기록함. 개인 롱/숏 = 롱
-          계정 수 ÷ 숏 계정 수, 큰손 롱/숏 = 증거금 상위 20%의 롱 포지션 ÷ 숏 포지션, 테이커 = 직전
-          4시간 시장가 매수량 ÷ 매도량 (1보다 크면 사는 쪽이 먼저 들어옴). 2026-10-24 이후 기록부터
-          있음.
-        </p>
+        <details className="mb-3 text-xs text-gray-500 dark:text-gray-400 sm:text-sm">
+          <summary className="cursor-pointer text-brand-cyan">조건·용어 자세히 보기</summary>
+          <div className="mt-2 space-y-2">
+            <p>
+              같은 종목은 24시간에 한 번만 기록함. 2026-10-25 전에는 ‘4시간 가격 변화 ±5% 이내’
+              조건이 있었음 (첫 알림 3건은 그 사이 급등했다가 되돌아온 경우). 지금은 가격 변화를
+              조건이 아니라 유형으로 기록하고, 4시간 안 최고·최저가도 같이 남김.
+            </p>
+            <p>
+              OI는 롱과 숏이 항상 같은 양이라 방향을 알 수 없어서 단서를 같이 기록함. 개인 롱/숏 =
+              롱 계정 수 ÷ 숏 계정 수, 큰손 롱/숏 = 증거금 상위 20%의 롱 포지션 ÷ 숏 포지션, 테이커
+              = 직전 4시간 시장가 매수량 ÷ 매도량 (1보다 크면 시장가로 사는 쪽이 더 공격적으로
+              들어옴). 2026-10-24 이후 기록부터 있음.
+            </p>
+          </div>
+        </details>
         {alerts.length === 0 ? (
           <p className="panel rounded-2xl p-6 text-center text-sm text-gray-500 dark:text-gray-400">
             아직 조건에 맞는 종목 없음. 매시 5분마다 확인함.
           </p>
         ) : (
-          <div className="panel overflow-x-auto rounded-2xl">
-            <table className="w-full min-w-[1260px] border-collapse text-sm">
-              <thead>
-                <tr className="border-b border-gray-100 text-gray-400 dark:border-gray-800">
-                  <th className="px-4 py-2.5 text-left font-medium">시각</th>
-                  <th className="px-3 py-2.5 text-left font-medium">종목</th>
-                  <th className="px-2 py-2.5 text-left font-medium sm:px-3">유형</th>
-                  <th className="whitespace-nowrap px-2 py-2.5 text-right font-medium sm:px-3">
-                    OI
-                  </th>
-                  <th className="whitespace-nowrap px-2 py-2.5 text-right font-medium sm:px-3">
-                    OI 4시간
-                  </th>
-                  <th className="whitespace-nowrap px-2 py-2.5 text-right font-medium sm:px-3">
-                    가격 4시간
-                  </th>
-                  <th className="whitespace-nowrap px-2 py-2.5 text-right font-medium sm:px-3">
-                    4시간 안 최고·최저
-                  </th>
-                  <th className="whitespace-nowrap px-2 py-2.5 text-right font-medium sm:px-3">
-                    펀딩비
-                  </th>
-                  <th className="whitespace-nowrap px-2 py-2.5 text-right font-medium sm:px-3">
-                    개인 롱/숏
-                  </th>
-                  <th className="whitespace-nowrap px-2 py-2.5 text-right font-medium sm:px-3">
-                    큰손 롱/숏
-                  </th>
-                  <th className="whitespace-nowrap px-2 py-2.5 text-right font-medium sm:px-3">
-                    테이커
-                  </th>
-                  <th className="whitespace-nowrap px-2 py-2.5 text-right font-medium sm:px-3">
-                    알림 가격
-                  </th>
-                  <th className="whitespace-nowrap px-2 py-2.5 text-right font-medium sm:px-3">
-                    72시간 안 최고
-                  </th>
-                  <th className="whitespace-nowrap px-2 py-2.5 text-right font-medium sm:px-3">
-                    72시간 안 최저
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {alerts.map((row) => {
-                  const up = row.max_high_72h === null ? null : row.max_high_72h / row.price - 1;
-                  const down = row.min_low_72h === null ? null : row.min_low_72h / row.price - 1;
-                  const hoursLeft = Math.ceil(
-                    (new Date(row.alerted_at).getTime() + 73 * HOUR - now) / HOUR,
-                  );
-                  return (
-                    <tr
-                      key={row.id}
-                      className="border-b border-brand-cyan/10 last:border-0 hover:bg-brand-cyan/5"
-                    >
-                      <td className="whitespace-nowrap px-3 py-2.5 text-gray-700 dark:text-gray-300 sm:px-4">
-                        {formatKst(row.alerted_at)}
-                      </td>
-                      <td className="whitespace-nowrap px-2 py-2.5 font-medium text-gray-900 dark:text-gray-100 sm:px-3">
-                        {row.symbol.replace(/USDT$/, "")}
-                        {overlap.has(row.symbol) && (
-                          <span className="ml-1.5 rounded bg-amber-50 px-1.5 py-0.5 text-[10px] font-medium text-amber-700 dark:bg-amber-900/30 dark:text-amber-300">
-                            관찰 후보
-                          </span>
-                        )}
-                      </td>
-                      <td className="whitespace-nowrap px-2 py-2.5 text-gray-700 dark:text-gray-300 sm:px-3">
-                        {alertType(row)}
-                      </td>
-                      <td className="whitespace-nowrap px-2 py-2.5 text-right text-gray-700 dark:text-gray-300 sm:px-3">
-                        ${(row.oi_usd / 1e6).toFixed(1)}M
-                      </td>
-                      <td
-                        className={`whitespace-nowrap px-2 py-2.5 text-right sm:px-3 ${upDownColor(row.oi_change_4h)}`}
-                      >
-                        {formatPercent(row.oi_change_4h, 0)}
-                      </td>
-                      <td
-                        className={`whitespace-nowrap px-2 py-2.5 text-right sm:px-3 ${upDownColor(row.price_change_4h)}`}
-                      >
-                        {formatPercent(row.price_change_4h)}
-                      </td>
-                      <td className="whitespace-nowrap px-2 py-2.5 text-right text-gray-700 dark:text-gray-300 sm:px-3">
-                        {row.high_4h === null || row.low_4h === null
-                          ? "—"
-                          : `${formatPercent(row.high_4h / row.price - 1, 0)} / ${formatPercent(row.low_4h / row.price - 1, 0)}`}
-                      </td>
-                      <td className="whitespace-nowrap px-2 py-2.5 text-right text-gray-700 dark:text-gray-300 sm:px-3">
-                        {row.funding_rate === null ? "—" : formatPercent(row.funding_rate, 4)}
-                      </td>
-                      {[row.account_ratio, row.top_position_ratio, row.taker_ratio_4h].map(
-                        (ratio, i) => (
-                          <td
-                            key={i}
-                            className="whitespace-nowrap px-2 py-2.5 text-right text-gray-700 dark:text-gray-300 sm:px-3"
-                          >
-                            {ratio === null ? "—" : ratio.toFixed(2)}
-                          </td>
-                        ),
-                      )}
-                      <td className="whitespace-nowrap px-2 py-2.5 text-right text-gray-700 dark:text-gray-300 sm:px-3">
-                        {Number(row.price.toPrecision(5))}
-                      </td>
-                      <td
-                        className={`whitespace-nowrap px-2 py-2.5 text-right sm:px-3 ${up === null ? "text-gray-400" : upDownColor(up)}`}
-                      >
-                        {up === null
-                          ? `집계 중 (${Math.max(hoursLeft, 1)}시간 뒤)`
-                          : formatPercent(up)}
-                      </td>
-                      <td
-                        className={`whitespace-nowrap px-2 py-2.5 text-right sm:px-3 ${down === null ? "text-gray-400" : upDownColor(down)}`}
-                      >
-                        {down === null ? "—" : formatPercent(down)}
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
+          <OiAlertsTable rows={alertViews} />
         )}
 
         <h2 className="glow-gold mb-1 mt-8 text-base font-bold text-brand-gold sm:text-lg">

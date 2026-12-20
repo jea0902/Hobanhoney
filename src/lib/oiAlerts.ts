@@ -23,13 +23,21 @@ export interface OiAlertRow {
   min_low_72h: number | null;
 }
 
+// Supabase는 한 번에 최대 1000행만 줘서, 한 번에 받으면 오래된 기록이 조용히 빠진다 (2026-12-20 알림 581 + 비교 580건 중 1000건만 보이던 것을 발견).
+const PAGE_ROWS = 1000;
+
 export async function getOiAlerts() {
-  const { data, error } = await getSupabase()
-    .from("oi_alerts")
-    .select("*")
-    .order("alerted_at", { ascending: false });
-  if (error) throw error;
-  return data as OiAlertRow[];
+  const all: OiAlertRow[] = [];
+  for (let from = 0; ; from += PAGE_ROWS) {
+    const { data, error } = await getSupabase()
+      .from("oi_alerts")
+      .select("*")
+      .order("alerted_at", { ascending: false })
+      .range(from, from + PAGE_ROWS - 1);
+    if (error) throw error;
+    all.push(...(data as OiAlertRow[]));
+    if (data.length < PAGE_ROWS) return all;
+  }
 }
 
 // 알림 유형: 알림 전 4시간 동안 가장 크게 움직인 폭으로 나눈다 (2026-10-25부터 가격 조건 없이 모든 OI 급증을 기록해서).
