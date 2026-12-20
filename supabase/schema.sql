@@ -396,3 +396,17 @@ alter table trade_journal add column if not exists entry_emotions jsonb;
 alter table trade_journal add column if not exists exit_emotions jsonb;
 alter table trade_journal add column if not exists entry_image text;
 alter table trade_journal add column if not exists exit_image text;
+
+-- ===== 방문 집계 (관리자 "방문 통계") =====
+-- 페이지가 열릴 때마다 한 줄. visitor는 IP·브라우저를 "그날만 유효한" 해시로 바꾼 값이라
+-- 같은 날 같은 브라우저는 같은 값, 다음 날엔 다른 값이 된다(원래 IP는 저장하지 않음).
+create table if not exists page_views (
+  id uuid primary key default gen_random_uuid(),
+  viewed_at timestamptz not null default now(),
+  path text not null,
+  visitor text not null
+);
+
+create index if not exists page_views_viewed_at_idx on page_views (viewed_at);
+
+alter table page_views enable row level security;

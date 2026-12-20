@@ -81,7 +81,7 @@ export default async function AdminPage() {
       {openPositions.length > 0 && (
         <div className="flex flex-col gap-3">
           <h2 className="text-sm font-bold text-gray-900 dark:text-gray-100">진행 중</h2>
-          <div className="overflow-x-auto rounded-2xl panel">
+          <div className="panel overflow-x-auto rounded-2xl">
             <table className="w-full min-w-[320px] border-collapse sm:min-w-[560px]">
               <thead>
                 <tr className="border-b border-gray-100 text-left text-xs font-medium text-gray-400 dark:border-gray-800 dark:text-gray-500">
@@ -135,7 +135,7 @@ export default async function AdminPage() {
               <h3 className="text-xs font-semibold text-gray-500 dark:text-gray-400">
                 {traderName}
               </h3>
-              <div className="overflow-x-auto rounded-2xl panel">
+              <div className="panel overflow-x-auto rounded-2xl">
                 <table className="w-full min-w-[300px] border-collapse sm:min-w-[480px]">
                   <tbody>
                     {rows.map((position) => (
@@ -174,7 +174,7 @@ export default async function AdminPage() {
 
 function StatCard({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-2xl panel p-4">
+    <div className="panel rounded-2xl p-4">
       <p className="text-xs text-gray-400">{label}</p>
       <p className="mt-2 text-xl font-extrabold text-gray-900 dark:text-gray-100">{value}</p>
     </div>

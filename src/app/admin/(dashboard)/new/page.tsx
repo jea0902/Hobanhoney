@@ -12,7 +12,7 @@ export default function NewPositionPage({ searchParams }: { searchParams: { type
   const activeType = searchParams.type === "statement" ? "statement" : "actual";
 
   return (
-    <div className="mx-auto max-w-md rounded-2xl panel p-6">
+    <div className="panel mx-auto max-w-md rounded-2xl p-6">
       <h1 className="mb-4 text-lg font-bold text-gray-900 dark:text-gray-100">새로 추가</h1>
 
       <div className="mb-4 flex gap-2 rounded-lg bg-gray-100 p-1 dark:bg-gray-800">

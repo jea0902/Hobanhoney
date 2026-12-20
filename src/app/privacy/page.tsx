@@ -9,12 +9,17 @@ export const metadata: Metadata = {
 
 export default function PrivacyPage() {
   return (
-    <ContentPage title="개인정보처리방침" updatedAt="2026년 10월 31일">
+    <ContentPage title="개인정보처리방침" updatedAt="2026년 12월 20일">
       <h2>1. 수집하는 정보</h2>
       <p>회원가입이 없으며 개인정보를 입력받지 않음. 자동으로 저장되는 정보는 다음과 같음.</p>
       <ul>
         <li>
           서버 접속 기록 — 호스팅(Vercel)이 보안을 위해 IP, 브라우저, 접속 시각을 처리할 수 있음
+        </li>
+        <li>
+          방문 집계 — 열린 페이지 주소와 시각, 그리고 IP·브라우저 정보를 그날만 유효한 암호화 값으로
+          바꾼 것을 저장함. 원래 IP는 저장하지 않고 쿠키도 쓰지 않으며, 하루에 몇 명이 몇 번
+          들어왔는지 세는 데만 씀
         </li>
       </ul>
 

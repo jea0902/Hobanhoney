@@ -20,7 +20,7 @@ export default async function EditPositionPage({ params }: { params: { id: strin
   // 트레이더가 새 포지션을 잡으면 이 row를 고치지 말고 "+ 추가"로 새로 만들어야 한다.
   if (position.result) {
     return (
-      <div className="mx-auto max-w-md rounded-2xl panel p-6">
+      <div className="panel mx-auto max-w-md rounded-2xl p-6">
         <h1 className="mb-1 text-lg font-bold text-gray-900 dark:text-gray-100">지난 기록</h1>
         <p className="mb-4 text-sm text-gray-400">
           이미 결과가 기록된 포지션은 기록을 보존하기 위해 수정할 수 없음. 트레이더가 새 포지션을
@@ -42,7 +42,7 @@ export default async function EditPositionPage({ params }: { params: { id: strin
 
   return (
     <div className="mx-auto flex max-w-md flex-col gap-4">
-      <div className="rounded-2xl panel p-6">
+      <div className="panel rounded-2xl p-6">
         <h1 className="mb-1 text-lg font-bold text-gray-900 dark:text-gray-100">
           {position.type === "actual" ? "포지션 수정" : "발언 수정"}
         </h1>
@@ -80,7 +80,7 @@ export default async function EditPositionPage({ params }: { params: { id: strin
       </div>
 
       {position.type === "actual" && (
-        <div className="rounded-2xl panel p-6">
+        <div className="panel rounded-2xl p-6">
           <h2 className="mb-1 text-sm font-bold text-gray-900 dark:text-gray-100">
             빠른 결과 계산
           </h2>
