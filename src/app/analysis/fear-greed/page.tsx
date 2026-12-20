@@ -13,9 +13,9 @@ import {
 } from "@/lib/fearGreedAnalysis";
 import { getFearGreedHistory } from "@/lib/fearGreedHistory";
 
-const title = "공포탐욕지수와 비트코인 · 극단적 공포 이후 가격은 어땠나 | 호반꿀";
+const title = "비트코인 공포탐욕지수 차트 · 극단적 공포 이후 가격은 어땠나 | 호반꿀";
 const description =
-  "2018년부터 쌓인 코인 공포탐욕지수와 비트코인 가격을 이어서, 지수가 극단적 공포(10 이하)까지 내려간 뒤 7일·30일·90일 뒤 가격이 어땠는지 과거 기록으로 정리함.";
+  "비트코인 공포탐욕지수 차트와 그래프. 2018년부터 쌓인 코인 공포탐욕지수와 비트코인 가격을 이어, 지수가 극단적 공포(10 이하)까지 내려간 뒤 7일·30일·90일 뒤 가격이 어땠는지 과거 기록으로 정리함.";
 
 export const metadata: Metadata = {
   title,
@@ -73,7 +73,7 @@ export default async function FearGreedAnalysisPage() {
       <Navbar active="analysis" />
       <main className="mx-auto max-w-6xl px-4 pb-10 pt-6 sm:px-6">
         <h1 className="glow-gold mb-1 text-base font-bold text-brand-gold sm:text-lg">
-          공포탐욕지수와 비트코인 · 극단적 공포 이후 어땠나
+          비트코인 공포탐욕지수 차트 · 극단적 공포 이후 어땠나
         </h1>
         <p className="mb-2 text-xs text-gray-400 sm:text-sm">
           2018년 2월부터 매일 쌓인 코인 공포탐욕지수와 같은 날 비트코인 가격을 이어서, 지수가 특정
