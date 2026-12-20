@@ -70,7 +70,7 @@ export default async function FearGreedAnalysisPage() {
 
   return (
     <div className="min-h-screen pb-14 lg:pb-0 lg:pl-56">
-      <Navbar />
+      <Navbar active="analysis" />
       <main className="mx-auto max-w-6xl px-4 pb-10 pt-6 sm:px-6">
         <h1 className="glow-gold mb-1 text-base font-bold text-brand-gold sm:text-lg">
           공포탐욕지수와 비트코인 · 극단적 공포 이후 어땠나

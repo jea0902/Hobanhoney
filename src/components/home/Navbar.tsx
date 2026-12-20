@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-// short는 모바일 하단 탭바용 이름 (탭이 6개라 긴 이름은 안 들어감)
+// short는 모바일 하단 탭바용 이름 (탭이 7개라 긴 이름은 안 들어감)
 const TABS = [
   { key: "home", label: "홈", short: "홈", href: "/" },
   { key: "rankers", label: "랭커", short: "랭커", href: "/rankers" },
@@ -8,6 +8,8 @@ const TABS = [
   { key: "events", label: "이벤트", short: "이벤트", href: "/events" },
   { key: "community", label: "커뮤니티", short: "커뮤니티", href: "/community" },
   { key: "mm", label: "MM 펌핑 추적", short: "MM", href: "/mm" },
+  // 분석 페이지가 늘어나면 목록 페이지(/analysis)를 만들어 이 탭의 주소를 옮긴다
+  { key: "analysis", label: "분석 리포트", short: "분석", href: "/analysis/fear-greed" },
 ] as const;
 
 // 메뉴 아이콘은 라이브러리 없이 직접 그린 라인 아이콘 (24x24, 선 굵기 통일).
@@ -18,6 +20,7 @@ const ICON_PATHS: Record<(typeof TABS)[number]["key"], string> = {
   events: "M3 5h18v16H3z M3 10h18 M8 3v4 M16 3v4",
   community: "M21 12a8 8 0 0 1-11.6 7.1L3 21l1.9-5.4A8 8 0 1 1 21 12z",
   mm: "M3 12h4l3-8 4 16 3-8h4",
+  analysis: "M3 3v18h18 M7 15l4-5 3 3 5-6",
 };
 
 function NavIcon({ name, className }: { name: keyof typeof ICON_PATHS; className: string }) {
