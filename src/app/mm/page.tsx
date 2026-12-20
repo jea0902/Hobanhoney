@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Navbar from "@/components/home/Navbar";
 import Footer from "@/components/home/Footer";
 import OiAlertsTable from "@/components/mm/OiAlertsTable";
+import HolderTable, { type HolderView } from "@/components/mm/HolderTable";
 import PastCandidatesTable from "@/components/mm/PastCandidatesTable";
 import type { PastCandidateView } from "@/components/mm/PastCandidatesTable";
 import type { OiAlertView } from "@/components/mm/OiAlertsTable";
@@ -144,6 +145,23 @@ export default async function MmPage() {
     pumped: row.pumped_30d === true,
   }));
   const holderCoins = await getLatestHolderCoins();
+  const holderViews: HolderView[] = holderCoins.map((row) => ({
+    id: row.id,
+    symbol: row.symbol.replace(/USDT$/, ""),
+    status: row.status,
+    net: formatPoint(row.net100_change_7d),
+    holder: formatPoint(row.holder100_change_7d),
+    price: formatPercent(row.price_change_7d, 0),
+    top100: row.circulating_supply
+      ? `${((row.holder100_amount / row.circulating_supply) * 100).toFixed(1)}%`
+      : "—",
+    newWallets: row.new_wallets.toLocaleString(),
+    chains: row.chains
+      .split(",")
+      .map((chain) => CHAIN_NAMES[chain] ?? chain)
+      .join(" · "),
+    reason: holderReason(row),
+  }));
   const holderResults = await getHolderStatusResults();
 
   return (
@@ -413,67 +431,7 @@ export default async function MmPage() {
             2026-10-26 첫 기록 예정. 상태 판단은 7일치가 쌓인 2026-11-01부터.
           </p>
         ) : (
-          <div className="panel rounded-2xl">
-            <table className="w-full border-collapse text-sm">
-              <thead>
-                <tr className="border-b border-gray-100 text-gray-400 dark:border-gray-800">
-                  <th className="px-4 py-2.5 text-left font-medium">종목</th>
-                  <th className="whitespace-nowrap px-2 py-2.5 text-left font-medium sm:px-3">
-                    상태
-                  </th>
-                  <th className="px-1 py-2.5 text-right font-medium sm:px-3">순매집 7일</th>
-                  <th className="px-1 py-2.5 text-right font-medium sm:px-3">보유 7일</th>
-                  <th className="px-1 py-2.5 text-right font-medium sm:px-3">가격 7일</th>
-                  <th className="px-1 py-2.5 text-right font-medium sm:px-3">상위 100 보유</th>
-                  <th className="px-1 py-2.5 text-right font-medium sm:px-3">새 지갑</th>
-                  <th className="whitespace-nowrap px-2 py-2.5 text-left font-medium sm:px-3">
-                    체인
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {holderCoins.map((row) => (
-                  <tr
-                    key={row.id}
-                    className="border-b border-brand-cyan/10 last:border-0 hover:bg-brand-cyan/5"
-                  >
-                    <td className="break-words px-2 py-2.5 font-medium text-gray-900 dark:text-gray-100 sm:px-4">
-                      {row.symbol.replace(/USDT$/, "")}
-                    </td>
-                    <td
-                      title={holderReason(row)}
-                      className={`whitespace-nowrap px-2 py-2.5 font-medium sm:px-3 ${row.status === "조용한 매집" ? "text-red-500" : row.status === "분산" ? "text-blue-500" : "text-gray-400"}`}
-                    >
-                      {row.status}
-                    </td>
-                    <td className="whitespace-nowrap px-1 py-2.5 text-right text-gray-700 dark:text-gray-300 sm:px-3">
-                      {formatPoint(row.net100_change_7d)}
-                    </td>
-                    <td className="whitespace-nowrap px-1 py-2.5 text-right text-gray-700 dark:text-gray-300 sm:px-3">
-                      {formatPoint(row.holder100_change_7d)}
-                    </td>
-                    <td className="whitespace-nowrap px-1 py-2.5 text-right text-gray-700 dark:text-gray-300 sm:px-3">
-                      {formatPercent(row.price_change_7d, 0)}
-                    </td>
-                    <td className="whitespace-nowrap px-1 py-2.5 text-right text-gray-700 dark:text-gray-300 sm:px-3">
-                      {row.circulating_supply
-                        ? `${((row.holder100_amount / row.circulating_supply) * 100).toFixed(1)}%`
-                        : "—"}
-                    </td>
-                    <td className="whitespace-nowrap px-1 py-2.5 text-right text-gray-700 dark:text-gray-300 sm:px-3">
-                      {row.new_wallets.toLocaleString()}
-                    </td>
-                    <td className="whitespace-nowrap px-2 py-2.5 text-gray-700 dark:text-gray-300 sm:px-3">
-                      {row.chains
-                        .split(",")
-                        .map((chain) => CHAIN_NAMES[chain] ?? chain)
-                        .join("·")}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <HolderTable rows={holderViews} />
         )}
         <p className="mt-2 text-xs text-gray-400 dark:text-gray-500">
           {holderCoins.length > 0 &&
