@@ -119,6 +119,44 @@ export default function OiAlertsTable({ rows }: { rows: OiAlertView[] }) {
           <tbody>
             {visible.map((row) => {
               const open = openId === row.id;
+              const detail = (
+                <dl className="grid grid-cols-1 gap-x-6 gap-y-1.5 text-xs min-[400px]:grid-cols-2 sm:grid-cols-3 lg:grid-cols-2">
+                  <Detail label="4시간 안 최고 / 최저" lgHidden={false}>
+                    {row.high4h === null || row.low4h === null
+                      ? "—"
+                      : `${percent(row.high4h / row.price - 1, 0)} / ${percent(row.low4h / row.price - 1, 0)}`}
+                  </Detail>
+                  <Detail label="펀딩비" lgHidden={false}>
+                    {row.funding === null ? "—" : percent(row.funding, 4)}
+                  </Detail>
+                  <Detail label="OI" lgHidden>
+                    ${row.oiMillion.toFixed(1)}M
+                  </Detail>
+                  <Detail label="4시간 가격" lgHidden>
+                    {percent(row.priceChange)}
+                  </Detail>
+                  <Detail label="개인 롱/숏" lgHidden>
+                    {ratioText(row.account)}
+                  </Detail>
+                  <Detail label="큰손 롱/숏" lgHidden>
+                    {ratioText(row.top)}
+                  </Detail>
+                  <Detail label="테이커" lgHidden>
+                    {ratioText(row.taker)}
+                  </Detail>
+                  <Detail label="알림 가격" lgHidden>
+                    {Number(row.price.toPrecision(5))}
+                  </Detail>
+                  <Detail label="72시간 최고" lgHidden>
+                    {row.up === null
+                      ? `집계 중 (${Math.max(row.hoursLeft, 1)}시간 뒤)`
+                      : percent(row.up)}
+                  </Detail>
+                  <Detail label="72시간 최저" lgHidden>
+                    {row.down === null ? "—" : percent(row.down)}
+                  </Detail>
+                </dl>
+              );
               return [
                 <tr
                   key={row.id}
@@ -164,43 +202,11 @@ export default function OiAlertsTable({ rows }: { rows: OiAlertView[] }) {
                     key={`${row.id}-detail`}
                     className="border-b border-brand-cyan/10 bg-brand-cyan/5"
                   >
-                    <td colSpan={12} className="px-3 py-3">
-                      <dl className="grid grid-cols-1 gap-x-6 gap-y-1.5 text-xs min-[400px]:grid-cols-2 sm:grid-cols-3 lg:grid-cols-2">
-                        <Detail label="4시간 안 최고 / 최저" lgHidden={false}>
-                          {row.high4h === null || row.low4h === null
-                            ? "—"
-                            : `${percent(row.high4h / row.price - 1, 0)} / ${percent(row.low4h / row.price - 1, 0)}`}
-                        </Detail>
-                        <Detail label="펀딩비" lgHidden={false}>
-                          {row.funding === null ? "—" : percent(row.funding, 4)}
-                        </Detail>
-                        <Detail label="OI" lgHidden>
-                          ${row.oiMillion.toFixed(1)}M
-                        </Detail>
-                        <Detail label="4시간 가격" lgHidden>
-                          {percent(row.priceChange)}
-                        </Detail>
-                        <Detail label="개인 롱/숏" lgHidden>
-                          {ratioText(row.account)}
-                        </Detail>
-                        <Detail label="큰손 롱/숏" lgHidden>
-                          {ratioText(row.top)}
-                        </Detail>
-                        <Detail label="테이커" lgHidden>
-                          {ratioText(row.taker)}
-                        </Detail>
-                        <Detail label="알림 가격" lgHidden>
-                          {Number(row.price.toPrecision(5))}
-                        </Detail>
-                        <Detail label="72시간 최고" lgHidden>
-                          {row.up === null
-                            ? `집계 중 (${Math.max(row.hoursLeft, 1)}시간 뒤)`
-                            : percent(row.up)}
-                        </Detail>
-                        <Detail label="72시간 최저" lgHidden>
-                          {row.down === null ? "—" : percent(row.down)}
-                        </Detail>
-                      </dl>
+                    <td colSpan={4} className="px-3 py-3 lg:hidden">
+                      {detail}
+                    </td>
+                    <td colSpan={12} className="hidden px-3 py-3 lg:table-cell">
+                      {detail}
                     </td>
                   </tr>
                 ),
