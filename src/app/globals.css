@@ -110,3 +110,12 @@ body::after {
     transform: translateY(-600px);
   }
 }
+
+/* 이벤트 페이지: 일정 카드가 잘 보이도록 도시 배경과 파티클을 끄고 검정 바탕만 둔다. 페이지 맨 위 요소에 plain-black 클래스를 주면 켜진다. */
+body:has(.plain-black) {
+  background-color: #000;
+}
+body:has(.plain-black)::before,
+body:has(.plain-black)::after {
+  display: none;
+}

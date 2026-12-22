@@ -95,7 +95,7 @@ export default function MonthlyPerformanceView({
 
       <div className="mt-4 border-t border-gray-700 pt-3">
         <p className="text-xs font-semibold text-gray-400">원칙 준수 (허용 폭 ±0.3%p)</p>
-        <div className="mt-2 grid grid-cols-1 gap-3 sm:grid-cols-3">
+        <div className="mt-2 grid grid-cols-1 gap-3 sm:grid-cols-4">
           <div>
             <p className="text-xs text-gray-400">진입 비중 10% 이내</p>
             <p className="text-base font-semibold text-gray-700 dark:text-gray-300">
@@ -120,6 +120,12 @@ export default function MonthlyPerformanceView({
               {row.compliance && row.compliance.withdrawal.reached > 0
                 ? `${row.compliance.withdrawal.done}/${row.compliance.withdrawal.reached}회`
                 : "도달 없음"}
+            </p>
+          </div>
+          <div>
+            <p className="text-xs text-gray-400">손익비 (총이익 ÷ 총손실)</p>
+            <p className="text-base font-semibold text-gray-700 dark:text-gray-300">
+              {row.loss < 0 ? (row.profit / -row.loss).toFixed(2) : "—"}
             </p>
           </div>
         </div>
