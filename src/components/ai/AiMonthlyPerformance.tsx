@@ -32,12 +32,12 @@ export default function AiMonthlyPerformance({
   if (!row) return null;
 
   return (
-    <div className="rounded-2xl panel p-4">
+    <div className="panel rounded-2xl p-4">
       <div className="flex items-center justify-between gap-3">
         <select
           value={selectedMonth}
           onChange={(e) => setSelectedMonth(e.target.value)}
-          className="rounded-lg border border-gray-200 bg-white px-3 py-2 text-base font-semibold text-gray-900 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100"
+          className="min-w-0 rounded-lg border border-gray-200 bg-white px-3 py-2 text-base font-semibold text-gray-900 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100"
         >
           {months.map((m) => (
             <option key={m.month} value={m.month}>

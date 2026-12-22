@@ -57,7 +57,7 @@ export default function NoteSection({
                   defaultValue={note.content}
                   rows={2}
                   required
-                  className={INPUT_CLASS}
+                  className={`${INPUT_CLASS} [field-sizing:content]`}
                 />
                 <button
                   type="submit"
@@ -81,7 +81,7 @@ export default function NoteSection({
             rows={2}
             required
             placeholder={`새 ${title} 입력`}
-            className={INPUT_CLASS}
+            className={`${INPUT_CLASS} [field-sizing:content]`}
           />
           <button
             type="submit"

@@ -145,17 +145,44 @@ export async function syncClosedTradesToJournal() {
   }
 }
 
-export async function getJournalEntries(): Promise<JournalEntry[]> {
-  const { data } = await getSupabase()
-    .from("trade_journal")
-    .select(
-      "id, symbol, direction, position_value, margin, opened_at, closed_at, entry_reason, exit_reason, realized_pnl, entry_emotions, exit_emotions, entry_image, exit_image",
-    )
-    .order("opened_at", { ascending: false });
-  return ((data ?? []) as JournalEntry[]).map((row) => ({
+const JOURNAL_COLUMNS =
+  "id, symbol, direction, position_value, margin, opened_at, closed_at, entry_reason, exit_reason, realized_pnl, entry_emotions, exit_emotions, entry_image, exit_image";
+
+function toJournalEntry(row: JournalEntry): JournalEntry {
+  return {
     ...row,
     position_value: Number(row.position_value),
     margin: row.margin === null ? null : Number(row.margin),
     realized_pnl: row.realized_pnl === null ? null : Number(row.realized_pnl),
-  }));
+  };
+}
+
+export async function getJournalEntries(): Promise<JournalEntry[]> {
+  const { data } = await getSupabase()
+    .from("trade_journal")
+    .select(JOURNAL_COLUMNS)
+    .order("opened_at", { ascending: false });
+  return ((data ?? []) as JournalEntry[]).map(toJournalEntry);
+}
+
+// 관리자 매매일지 화면용. 범위를 넘는 페이지를 달라고 해도 마지막 페이지를 돌려준다.
+export async function getJournalPage(page: number, pageSize: number) {
+  const supabase = getSupabase();
+  const { count } = await supabase
+    .from("trade_journal")
+    .select("id", { count: "exact", head: true });
+  const totalPages = Math.max(1, Math.ceil((count ?? 0) / pageSize));
+  const currentPage = Math.min(page, totalPages);
+  const from = (currentPage - 1) * pageSize;
+  const { data } = await supabase
+    .from("trade_journal")
+    .select(JOURNAL_COLUMNS)
+    .order("opened_at", { ascending: false })
+    .range(from, from + pageSize - 1);
+  return {
+    entries: ((data ?? []) as JournalEntry[]).map(toJournalEntry),
+    total: count ?? 0,
+    page: currentPage,
+    totalPages,
+  };
 }

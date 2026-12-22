@@ -6,7 +6,6 @@ import { getUnrealizedPnl, getReturnRatePercent } from "@/lib/positionMath";
 import { countDirections, getTraderGroups, withRepresentativePosition } from "@/lib/traderGroups";
 import type { TraderStats, TraderGroup } from "@/lib/traderGroups";
 import type { PositionRow } from "@/types/position";
-import HorizontalScrollArrows from "@/components/HorizontalScrollArrows";
 import { getFounderTrader, traderHref } from "@/lib/founderTrader";
 import { getWalletTraders } from "@/lib/walletTraders";
 
@@ -97,8 +96,8 @@ export default async function PositionGrid() {
     <>
       {longCount + shortCount > 0 && <ConsensusBar longCount={longCount} shortCount={shortCount} />}
 
-      {/* 모바일: 카드형 */}
-      <div className="flex flex-col gap-3 sm:hidden">
+      {/* 좁은 화면: 카드형 (가로 스크롤 없이 보이도록 표는 xl부터) */}
+      <div className="grid gap-3 sm:grid-cols-2 xl:hidden">
         {tradersWithMarkPrice.map(({ trader, markPrice }) => (
           <TraderCard
             key={trader.traderName}
@@ -110,35 +109,33 @@ export default async function PositionGrid() {
       </div>
 
       {/* 데스크탑: 테이블형 */}
-      <div className="hidden rounded-2xl panel sm:block">
-        <HorizontalScrollArrows>
-          <table className="w-full min-w-[720px] border-collapse">
-            <thead>
-              <tr className="border-b border-brand-cyan/20 bg-brand-cyan/5">
-                {TABLE_HEADERS.map((header, index) => (
-                  <th
-                    key={header}
-                    className={`whitespace-nowrap px-4 py-3 text-sm font-medium text-gray-400 dark:text-gray-500 ${
-                      index === 0 ? "text-left" : index === 1 ? "text-left" : "text-right"
-                    }`}
-                  >
-                    {header}
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {tradersWithMarkPrice.map(({ trader, markPrice }) => (
-                <TraderRow
-                  key={trader.traderName}
-                  trader={trader}
-                  markPrice={markPrice}
-                  usdtKrwRate={usdtKrwRate}
-                />
+      <div className="panel hidden rounded-2xl xl:block">
+        <table className="w-full border-collapse">
+          <thead>
+            <tr className="border-b border-brand-cyan/20 bg-brand-cyan/5">
+              {TABLE_HEADERS.map((header, index) => (
+                <th
+                  key={header}
+                  className={`whitespace-nowrap px-3 py-3 text-sm font-medium text-gray-400 dark:text-gray-500 ${
+                    index === 0 ? "text-left" : index === 1 ? "text-left" : "text-right"
+                  }`}
+                >
+                  {header}
+                </th>
               ))}
-            </tbody>
-          </table>
-        </HorizontalScrollArrows>
+            </tr>
+          </thead>
+          <tbody>
+            {tradersWithMarkPrice.map(({ trader, markPrice }) => (
+              <TraderRow
+                key={trader.traderName}
+                trader={trader}
+                markPrice={markPrice}
+                usdtKrwRate={usdtKrwRate}
+              />
+            ))}
+          </tbody>
+        </table>
       </div>
     </>
   );
@@ -152,7 +149,7 @@ function ConsensusBar({ longCount, shortCount }: { longCount: number; shortCount
     longCount === shortCount ? "반반이라 판단 보류" : longCount > shortCount ? "숏?" : "롱?";
 
   return (
-    <div className="mb-4 rounded-2xl panel panel-gold p-4">
+    <div className="panel panel-gold mb-4 rounded-2xl p-4">
       <div className="flex items-baseline justify-between gap-2">
         <p className="text-sm font-bold text-gray-900 dark:text-gray-100">인간지표 컨센서스</p>
         <p className="text-xs text-gray-400">반대로 가면 {reverse}</p>
@@ -205,7 +202,7 @@ function TraderName({ trader }: { trader: TraderGroup }) {
 
 function TraderCell({ trader }: { trader: TraderGroup }) {
   return (
-    <td className="whitespace-nowrap px-4 py-3">
+    <td className="whitespace-nowrap px-3 py-3">
       <TraderName trader={trader} />
     </td>
   );
@@ -235,7 +232,7 @@ function WinRateDisplay({ stats }: { stats: TraderStats }) {
 
 function WinRateCell({ stats }: { stats: TraderStats }) {
   return (
-    <td className="whitespace-nowrap px-4 py-3 text-right">
+    <td className="whitespace-nowrap px-3 py-3 text-right">
       <WinRateDisplay stats={stats} />
     </td>
   );
@@ -253,7 +250,7 @@ function TraderCard({
   const row = trader.openRow;
 
   return (
-    <div className="rounded-2xl panel p-4">
+    <div className="panel rounded-2xl p-4">
       <div className="flex items-center justify-between">
         <TraderName trader={trader} />
         <div className="text-right">
@@ -331,11 +328,11 @@ function TraderRow({
 }) {
   const row = trader.openRow;
   const elapsedCell = row ? (
-    <td className="whitespace-nowrap px-4 py-3 text-right text-sm text-gray-400 dark:text-gray-500">
+    <td className="whitespace-nowrap px-3 py-3 text-right text-sm text-gray-400 dark:text-gray-500">
       {formatElapsed(row.created_at)}
     </td>
   ) : (
-    <td className="whitespace-nowrap px-4 py-3 text-right text-sm text-gray-300 dark:text-gray-600">
+    <td className="whitespace-nowrap px-3 py-3 text-right text-sm text-gray-300 dark:text-gray-600">
       —
     </td>
   );
@@ -344,7 +341,7 @@ function TraderRow({
     return (
       <tr className="border-b border-brand-cyan/10 last:border-0 hover:bg-brand-cyan/5">
         <TraderCell trader={trader} />
-        <td colSpan={7} className="px-4 py-3 text-base text-gray-400 dark:text-gray-500">
+        <td colSpan={7} className="px-3 py-3 text-base text-gray-400 dark:text-gray-500">
           포지션 없음
         </td>
         <WinRateCell stats={trader.stats} />
@@ -358,7 +355,7 @@ function TraderRow({
     return (
       <tr className="border-b border-brand-cyan/10 last:border-0 hover:bg-brand-cyan/5">
         <TraderCell trader={trader} />
-        <td colSpan={7} className="px-4 py-3 text-base text-gray-700 dark:text-gray-300">
+        <td colSpan={7} className="px-3 py-3 text-base text-gray-700 dark:text-gray-300">
           <span className="line-clamp-1">“{row.quote}”</span>{" "}
           <span className={`font-semibold ${isLong ? "text-red-500" : "text-blue-500"}`}>
             예상 {isLong ? "상승" : "하락"}
@@ -379,29 +376,29 @@ function TraderRow({
   return (
     <tr className="border-b border-brand-cyan/10 last:border-0 hover:bg-brand-cyan/5">
       <TraderCell trader={trader} />
-      <td className="whitespace-nowrap px-4 py-3 text-base text-gray-700 dark:text-gray-300">
+      <td className="whitespace-nowrap px-3 py-3 text-base text-gray-700 dark:text-gray-300">
         {displaySymbol(row.symbol!)}
       </td>
       <td
-        className={`whitespace-nowrap px-4 py-3 text-right text-base font-bold ${directionColor}`}
+        className={`whitespace-nowrap px-3 py-3 text-right text-base font-bold ${directionColor}`}
       >
         {row.direction}
       </td>
-      <td className="whitespace-nowrap px-4 py-3 text-right text-base text-gray-700 dark:text-gray-300">
+      <td className="whitespace-nowrap px-3 py-3 text-right text-base text-gray-700 dark:text-gray-300">
         {row.entry_price!.toLocaleString("en-US")}
       </td>
-      <td className="whitespace-nowrap px-4 py-3 text-right text-base text-gray-700 dark:text-gray-300">
+      <td className="whitespace-nowrap px-3 py-3 text-right text-base text-gray-700 dark:text-gray-300">
         {markPrice === null ? "—" : markPrice.toLocaleString("en-US")}
       </td>
-      <td className={`whitespace-nowrap px-4 py-3 text-right text-base font-bold ${returnColor}`}>
+      <td className={`whitespace-nowrap px-3 py-3 text-right text-base font-bold ${returnColor}`}>
         {returnRate === null ? "—" : formatPercent(returnRate)}
       </td>
-      <td className={`whitespace-nowrap px-4 py-3 text-right text-base font-bold ${returnColor}`}>
+      <td className={`whitespace-nowrap px-3 py-3 text-right text-base font-bold ${returnColor}`}>
         {/* 원화를 아래 줄로 내려야 70% 열 안에 표가 다 들어간다 */}
         {pnl === null ? "—" : `${formatUsdt(pnl)} USDT`}
         {pnlKrw !== null && <p className="text-xs font-semibold">{formatKrw(pnlKrw)}원</p>}
       </td>
-      <td className="whitespace-nowrap px-4 py-3 text-right text-base text-gray-700 dark:text-gray-300">
+      <td className="whitespace-nowrap px-3 py-3 text-right text-base text-gray-700 dark:text-gray-300">
         {row.quantity} · {row.leverage}x
       </td>
       <WinRateCell stats={trader.stats} />

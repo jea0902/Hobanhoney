@@ -1,6 +1,6 @@
-import Link from "next/link";
 import { getSupabase } from "@/lib/supabase";
 import { clearLogs } from "./actions";
+import Pagination, { pageFromParam } from "../Pagination";
 
 export const dynamic = "force-dynamic";
 
@@ -16,7 +16,7 @@ interface LogRow {
 }
 
 export default async function LogsPage({ searchParams }: { searchParams: { page?: string } }) {
-  const page = Math.max(1, Number(searchParams.page) || 1);
+  const page = pageFromParam(searchParams.page);
   const from = (page - 1) * PAGE_SIZE;
   const to = from + PAGE_SIZE - 1;
 
@@ -52,10 +52,7 @@ export default async function LogsPage({ searchParams }: { searchParams: { page?
 
       <ul className="flex flex-col gap-2">
         {logs.map((log) => (
-          <li
-            key={log.id}
-            className="rounded-xl panel p-3 text-sm"
-          >
+          <li key={log.id} className="panel rounded-xl p-3 text-sm">
             <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
               <span
                 className={`rounded-md px-2 py-0.5 text-xs font-bold ${
@@ -71,41 +68,19 @@ export default async function LogsPage({ searchParams }: { searchParams: { page?
                 {new Date(log.created_at).toLocaleString("ko-KR")}
               </span>
             </div>
-            <p className="mt-1 font-medium text-gray-900 dark:text-gray-100">{log.message}</p>
+            <p className="mt-1 break-all font-medium text-gray-900 dark:text-gray-100">
+              {log.message}
+            </p>
             {log.detail && (
-              <p className="mt-0.5 text-xs text-gray-500 dark:text-gray-400">{log.detail}</p>
+              <p className="mt-0.5 break-all text-xs text-gray-500 dark:text-gray-400">
+                {log.detail}
+              </p>
             )}
           </li>
         ))}
       </ul>
 
-      {totalPages > 1 && (
-        <div className="flex items-center justify-center gap-4 pt-2">
-          <PageLink page={page - 1} disabled={page <= 1} label="이전" />
-          <span className="text-sm text-gray-500 dark:text-gray-400">
-            {page} / {totalPages}
-          </span>
-          <PageLink page={page + 1} disabled={page >= totalPages} label="다음" />
-        </div>
-      )}
+      <Pagination basePath="/admin/logs" page={page} totalPages={totalPages} />
     </div>
-  );
-}
-
-function PageLink({ page, disabled, label }: { page: number; disabled: boolean; label: string }) {
-  if (disabled) {
-    return (
-      <span className="rounded-lg border border-gray-200 px-4 py-1.5 text-sm text-gray-300 dark:border-gray-800 dark:text-gray-700">
-        {label}
-      </span>
-    );
-  }
-  return (
-    <Link
-      href={`/admin/logs?page=${page}`}
-      className="rounded-lg border border-gray-200 px-4 py-1.5 text-sm font-medium text-gray-600 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800"
-    >
-      {label}
-    </Link>
   );
 }

@@ -79,8 +79,8 @@ export default async function RankerGrid() {
 
   return (
     <>
-      {/* 모바일: 카드형 */}
-      <div className="flex flex-col gap-3 sm:hidden">
+      {/* 좁은 화면: 카드형 (가로 스크롤 없이 보이도록 표는 xl부터) */}
+      <div className="grid gap-3 sm:grid-cols-2 xl:hidden">
         {rankersWithPositions.map(({ ranker, positions }) => (
           <RankerCard
             key={ranker.id}
@@ -92,14 +92,14 @@ export default async function RankerGrid() {
       </div>
 
       {/* 데스크탑: 테이블형 */}
-      <div className="hidden overflow-x-auto rounded-2xl panel sm:block">
-        <table className="w-full min-w-[860px] border-collapse">
+      <div className="panel hidden rounded-2xl xl:block">
+        <table className="w-full border-collapse">
           <thead>
             <tr className="border-b border-brand-cyan/20 bg-brand-cyan/5">
               {TABLE_HEADERS.map((header, index) => (
                 <th
                   key={header}
-                  className={`whitespace-nowrap px-4 py-3 text-sm font-medium text-gray-400 dark:text-gray-500 ${
+                  className={`whitespace-nowrap px-3 py-3 text-sm font-medium text-gray-400 dark:text-gray-500 ${
                     index <= 1 ? "text-left" : "text-right"
                   }`}
                 >
@@ -131,7 +131,7 @@ function RankerCard({
   const name = truncateAddress(ranker.wallet_address);
 
   return (
-    <div className="rounded-2xl panel p-4">
+    <div className="panel rounded-2xl p-4">
       <div className="flex items-center justify-between">
         <span className="text-base font-semibold text-gray-900 dark:text-gray-100">{name}</span>
         {ranker.note && (
@@ -192,14 +192,17 @@ function renderRankerRows(
 
   if (!positions || positions.length === 0) {
     return (
-      <tr key={ranker.id} className="border-b border-brand-cyan/10 last:border-0 hover:bg-brand-cyan/5">
-        <td className="whitespace-nowrap px-4 py-3 text-base font-semibold text-gray-900 dark:text-gray-100">
+      <tr
+        key={ranker.id}
+        className="border-b border-brand-cyan/10 last:border-0 hover:bg-brand-cyan/5"
+      >
+        <td className="whitespace-nowrap px-3 py-3 text-sm font-semibold text-gray-900 dark:text-gray-100">
           {name}
         </td>
-        <td colSpan={7} className="px-4 py-3 text-base text-gray-400 dark:text-gray-500">
+        <td colSpan={7} className="px-3 py-3 text-sm text-gray-400 dark:text-gray-500">
           포지션 없음
         </td>
-        <td className="max-w-[180px] px-4 py-3 text-right text-sm text-gray-400 dark:text-gray-500">
+        <td className="max-w-[180px] px-3 py-3 text-right text-sm text-gray-400 dark:text-gray-500">
           {ranker.note ?? "—"}
         </td>
       </tr>
@@ -219,40 +222,40 @@ function renderRankerRows(
         {index === 0 && (
           <td
             rowSpan={positions.length}
-            className="whitespace-nowrap px-4 py-3 align-top text-base font-semibold text-gray-900 dark:text-gray-100"
+            className="whitespace-nowrap px-3 py-3 align-top text-sm font-semibold text-gray-900 dark:text-gray-100"
           >
             {name}
           </td>
         )}
-        <td className="whitespace-nowrap px-4 py-3 text-base text-gray-700 dark:text-gray-300">
+        <td className="whitespace-nowrap px-3 py-3 text-sm text-gray-700 dark:text-gray-300">
           {position.coin}
         </td>
         <td
-          className={`whitespace-nowrap px-4 py-3 text-right text-base font-bold ${directionColor}`}
+          className={`whitespace-nowrap px-3 py-3 text-right text-sm font-bold ${directionColor}`}
         >
           {position.direction}
         </td>
-        <td className="whitespace-nowrap px-4 py-3 text-right text-base text-gray-700 dark:text-gray-300">
+        <td className="whitespace-nowrap px-3 py-3 text-right text-sm text-gray-700 dark:text-gray-300">
           {position.entryPrice.toLocaleString("en-US")}
         </td>
-        <td className="whitespace-nowrap px-4 py-3 text-right text-base text-gray-700 dark:text-gray-300">
+        <td className="whitespace-nowrap px-3 py-3 text-right text-sm text-gray-700 dark:text-gray-300">
           {position.currentPrice.toLocaleString("en-US", { maximumFractionDigits: 2 })}
         </td>
-        <td className={`whitespace-nowrap px-4 py-3 text-right text-base font-bold ${pnlColor}`}>
+        <td className={`whitespace-nowrap px-3 py-3 text-right text-sm font-bold ${pnlColor}`}>
           {formatPercent(position.returnOnEquityPercent)}
         </td>
-        <td className={`whitespace-nowrap px-4 py-3 text-right text-base font-bold ${pnlColor}`}>
+        <td className={`whitespace-nowrap px-3 py-3 text-right text-sm font-bold ${pnlColor}`}>
           {formatUsd(position.unrealizedPnl)} USD
-          {pnlKrw !== null && ` (${formatKrw(pnlKrw)}원)`}
+          {pnlKrw !== null && <p className="text-xs font-semibold">{formatKrw(pnlKrw)}원</p>}
         </td>
-        <td className="whitespace-nowrap px-4 py-3 text-right text-base text-gray-700 dark:text-gray-300">
+        <td className="whitespace-nowrap px-3 py-3 text-right text-sm text-gray-700 dark:text-gray-300">
           {position.positionValue.toLocaleString("en-US", { maximumFractionDigits: 0 })} ·{" "}
           {position.leverage}x
         </td>
         {index === 0 && (
           <td
             rowSpan={positions.length}
-            className="max-w-[180px] px-4 py-3 text-right align-top text-sm text-gray-400 dark:text-gray-500"
+            className="max-w-[180px] px-3 py-3 text-right align-top text-sm text-gray-400 dark:text-gray-500"
           >
             {ranker.note ?? "—"}
           </td>

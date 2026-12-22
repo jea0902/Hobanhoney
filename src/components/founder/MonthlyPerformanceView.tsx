@@ -51,7 +51,7 @@ export default function MonthlyPerformanceView({
         <select
           value={selectedMonth}
           onChange={(e) => setSelectedMonth(e.target.value)}
-          className="rounded-lg border border-gray-200 bg-white px-3 py-2 text-base font-semibold text-gray-900 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100"
+          className="min-w-0 rounded-lg border border-gray-200 bg-white px-3 py-2 text-base font-semibold text-gray-900 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100"
         >
           {rows.map((r) => (
             <option key={r.month} value={r.month}>
