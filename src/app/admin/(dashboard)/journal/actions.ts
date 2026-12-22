@@ -90,5 +90,6 @@ export async function saveJournalReasons(id: string, formData: FormData) {
     logEvent("error", "admin", "매매일지 저장 실패", `id=${id} ${error.message}`);
     throw new Error(error.message);
   }
-  redirect("/admin/journal");
+  // 저장 뒤에도 보던 페이지에 머물게 한다.
+  redirect(`/admin/journal?page=${Number(formData.get("page")) || 1}`);
 }

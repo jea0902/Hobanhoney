@@ -1,10 +1,14 @@
-import { getJournalEntries, syncClosedTradesToJournal, syncTradeJournal } from "@/lib/tradeJournal";
+import { getJournalPage, syncClosedTradesToJournal, syncTradeJournal } from "@/lib/tradeJournal";
 import { findDayStartEquity, getBalanceSnapshots } from "@/lib/balanceSnapshots";
 import { JOURNAL_EMOTIONS } from "@/lib/journalEmotions";
 import type { EmotionScore } from "@/lib/journalEmotions";
 import { getSupabase } from "@/lib/supabase";
 import { displaySymbol } from "@/lib/symbol";
 import { saveJournalReasons } from "./actions";
+import Pagination, { pageFromParam } from "../Pagination";
+
+// 항목마다 사진·글 입력칸이 있는 카드라서 한 페이지에 10개만.
+const PAGE_SIZE = 10;
 
 export const dynamic = "force-dynamic";
 
@@ -94,12 +98,19 @@ function EmotionAndImage({
   );
 }
 
-export default async function JournalAdminPage() {
+export default async function JournalAdminPage({
+  searchParams,
+}: {
+  searchParams: { page?: string };
+}) {
   // 페이지를 열 때마다 Bybit 열린 포지션과 맞춰서, 새로 진입한 포지션이 바로 항목으로 생긴다.
   await syncTradeJournal();
   await syncClosedTradesToJournal();
   const storage = getSupabase().storage.from("founder_journal");
-  const [entries, snapshots] = await Promise.all([getJournalEntries(), getBalanceSnapshots()]);
+  const [{ entries, total, page, totalPages }, snapshots] = await Promise.all([
+    getJournalPage(pageFromParam(searchParams.page), PAGE_SIZE),
+    getBalanceSnapshots(),
+  ]);
 
   return (
     <div className="mx-auto flex max-w-3xl flex-col gap-4">
@@ -112,7 +123,7 @@ export default async function JournalAdminPage() {
         </p>
       </div>
 
-      {entries.length === 0 && (
+      {total === 0 && (
         <p className="rounded-2xl border border-dashed border-gray-300 bg-white p-6 text-center text-sm text-gray-400 dark:border-gray-700 dark:bg-gray-900">
           아직 기록된 매매 없음.
         </p>
@@ -130,6 +141,7 @@ export default async function JournalAdminPage() {
             action={saveJournalReasons.bind(null, entry.id)}
             className="panel flex flex-col gap-3 rounded-2xl p-5"
           >
+            <input type="hidden" name="page" value={page} />
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-baseline gap-2">
                 <span className="text-base font-bold text-gray-900 dark:text-gray-100">
@@ -175,7 +187,7 @@ export default async function JournalAdminPage() {
                 name="entry_reason"
                 defaultValue={entry.entry_reason ?? ""}
                 rows={3}
-                className={INPUT_CLASS}
+                className={`${INPUT_CLASS} [field-sizing:content]`}
               />
             </label>
             <EmotionAndImage
@@ -195,7 +207,7 @@ export default async function JournalAdminPage() {
                 name="exit_reason"
                 defaultValue={entry.exit_reason ?? ""}
                 rows={3}
-                className={INPUT_CLASS}
+                className={`${INPUT_CLASS} [field-sizing:content]`}
               />
             </label>
 
@@ -216,6 +228,8 @@ export default async function JournalAdminPage() {
           </form>
         );
       })}
+
+      <Pagination basePath="/admin/journal" page={page} totalPages={totalPages} />
     </div>
   );
 }

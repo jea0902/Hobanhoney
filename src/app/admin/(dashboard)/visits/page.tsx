@@ -1,10 +1,12 @@
 import { getVisitStats } from "@/lib/pageViews";
+import Pagination, { pageFromParam } from "../Pagination";
 
 export const dynamic = "force-dynamic";
 
 const DAYS = 30;
+const DAILY_PAGE_SIZE = 15;
 
-export default async function VisitsPage() {
+export default async function VisitsPage({ searchParams }: { searchParams: { page?: string } }) {
   const stats = await getVisitStats(DAYS);
 
   if (stats === null) {
@@ -26,6 +28,13 @@ export default async function VisitsPage() {
   const weekViews = week.reduce((sum, day) => sum + day.views, 0);
   const weekVisitorDays = week.reduce((sum, day) => sum + day.visitors, 0);
   const maxVisitors = Math.max(1, ...daily.map((day) => day.visitors));
+  const dailyNewestFirst = [...daily].reverse();
+  const dailyTotalPages = Math.ceil(dailyNewestFirst.length / DAILY_PAGE_SIZE);
+  const dailyPage = Math.min(pageFromParam(searchParams.page), dailyTotalPages);
+  const dailyOnPage = dailyNewestFirst.slice(
+    (dailyPage - 1) * DAILY_PAGE_SIZE,
+    dailyPage * DAILY_PAGE_SIZE,
+  );
 
   return (
     <div>
@@ -69,7 +78,7 @@ export default async function VisitsPage() {
             </tr>
           </thead>
           <tbody>
-            {[...daily].reverse().map((day) => (
+            {dailyOnPage.map((day) => (
               <tr key={day.date} className="border-b border-brand-cyan/10 last:border-0">
                 <td className="whitespace-nowrap px-3 py-2 text-gray-300">{day.date}</td>
                 <td className="px-3 py-2 text-right font-medium text-gray-100">{day.visitors}</td>
@@ -84,6 +93,9 @@ export default async function VisitsPage() {
             ))}
           </tbody>
         </table>
+      </div>
+      <div className="-mt-3 mb-6">
+        <Pagination basePath="/admin/visits" page={dailyPage} totalPages={dailyTotalPages} />
       </div>
 
       <h2 className="mb-2 text-base font-bold text-gray-100">많이 본 페이지 (최근 7일)</h2>
