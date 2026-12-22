@@ -118,7 +118,7 @@ export default async function TraderPage({ params }: { params: { name: string } 
               <img src={image} alt={name} className="h-16 w-16 rounded-full object-cover" />
             )}
             <div>
-              <h1 className="text-2xl font-extrabold text-brand-gold glow-gold">
+              <h1 className="glow-gold text-2xl font-extrabold text-brand-gold">
                 {name} 실시간 포지션
               </h1>
               <p className="mt-1 text-sm text-gray-400">
@@ -132,7 +132,7 @@ export default async function TraderPage({ params }: { params: { name: string } 
           </div>
 
           {/* 트레이더마다 다른 요약 문장 — 숫자 표만 있는 페이지보다 읽을 거리를 준다 */}
-          <div className="mt-6 rounded-2xl panel p-5 text-[15px] leading-7 text-gray-700 dark:text-gray-300">
+          <div className="panel mt-6 rounded-2xl p-5 text-[15px] leading-7 text-gray-700 dark:text-gray-300">
             {/* 검색엔진은 표보다 문장을 잘 읽고, 이 문장이 자주 바뀌어 "갱신되는 페이지"로 보인다 */}
             <p className="mb-2">
               {open ? (
@@ -236,7 +236,7 @@ export default async function TraderPage({ params }: { params: { name: string } 
 
 function StatCard({ label, value, sub }: { label: string; value: string; sub: string }) {
   return (
-    <div className="rounded-2xl panel p-4">
+    <div className="panel rounded-2xl p-4">
       <p className="text-xs text-gray-400">{label}</p>
       <p className="mt-2 text-xl font-extrabold text-gray-900 dark:text-gray-100">{value}</p>
       <p className="mt-1 text-xs text-gray-400">{sub}</p>
@@ -246,17 +246,25 @@ function StatCard({ label, value, sub }: { label: string; value: string; sub: st
 
 function HistoryTable({ rows }: { rows: PositionRow[] }) {
   return (
-    <div className="mt-3 overflow-x-auto rounded-2xl panel">
-      <table className="w-full min-w-[640px] border-collapse text-sm">
+    <div className="panel mt-3 rounded-2xl">
+      <table className="w-full border-collapse text-xs sm:text-sm">
         <thead>
           <tr className="border-b border-gray-100 text-gray-400 dark:border-gray-800 dark:text-gray-500">
-            <th className="whitespace-nowrap px-4 py-3 text-left font-medium">기록 시각</th>
-            <th className="whitespace-nowrap px-4 py-3 text-left font-medium">종목</th>
-            <th className="whitespace-nowrap px-4 py-3 text-left font-medium">방향</th>
-            <th className="whitespace-nowrap px-4 py-3 text-right font-medium">레버리지</th>
-            <th className="whitespace-nowrap px-4 py-3 text-right font-medium">진입가</th>
-            <th className="whitespace-nowrap px-4 py-3 text-right font-medium">결과</th>
-            <th className="whitespace-nowrap px-4 py-3 text-right font-medium">결과 수익률</th>
+            <th className="px-2 py-3 text-left font-medium sm:whitespace-nowrap sm:px-4">
+              기록 시각
+            </th>
+            <th className="px-2 py-3 text-left font-medium sm:whitespace-nowrap sm:px-4">종목</th>
+            <th className="px-2 py-3 text-left font-medium sm:whitespace-nowrap sm:px-4">방향</th>
+            <th className="hidden px-2 py-3 text-right font-medium sm:whitespace-nowrap sm:px-4 md:table-cell">
+              레버리지
+            </th>
+            <th className="hidden px-2 py-3 text-right font-medium sm:whitespace-nowrap sm:px-4 md:table-cell">
+              진입가
+            </th>
+            <th className="px-2 py-3 text-right font-medium sm:whitespace-nowrap sm:px-4">결과</th>
+            <th className="px-2 py-3 text-right font-medium sm:whitespace-nowrap sm:px-4">
+              결과 수익률
+            </th>
           </tr>
         </thead>
         <tbody>
@@ -265,26 +273,32 @@ function HistoryTable({ rows }: { rows: PositionRow[] }) {
               key={row.id}
               className="border-b border-gray-50 text-gray-700 last:border-0 dark:border-gray-800/60 dark:text-gray-300"
             >
-              <td className="whitespace-nowrap px-4 py-3">{formatKstDate(row.created_at)}</td>
-              <td className="whitespace-nowrap px-4 py-3">
+              <td className="px-2 py-3 sm:whitespace-nowrap sm:px-4">
+                {formatKstDate(row.created_at)}
+              </td>
+              <td className="px-2 py-3 sm:whitespace-nowrap sm:px-4">
                 {row.symbol ? displaySymbol(row.symbol) : "예측 발언"}
+                <p className="text-xs text-gray-400 md:hidden">
+                  진입 {row.entry_price?.toLocaleString("en-US") ?? "—"} ·{" "}
+                  {row.leverage ? `${row.leverage}x` : "—"}
+                </p>
               </td>
               <td
-                className={`whitespace-nowrap px-4 py-3 font-bold ${row.direction === "Long" ? "text-red-500" : "text-blue-500"}`}
+                className={`px-2 py-3 font-bold sm:whitespace-nowrap sm:px-4 ${row.direction === "Long" ? "text-red-500" : "text-blue-500"}`}
               >
                 {row.direction}
               </td>
-              <td className="whitespace-nowrap px-4 py-3 text-right">
+              <td className="hidden px-2 py-3 text-right sm:whitespace-nowrap sm:px-4 md:table-cell">
                 {row.leverage ? `${row.leverage}x` : "—"}
               </td>
-              <td className="whitespace-nowrap px-4 py-3 text-right">
+              <td className="hidden px-2 py-3 text-right sm:whitespace-nowrap sm:px-4 md:table-cell">
                 {row.entry_price?.toLocaleString("en-US") ?? "—"}
               </td>
-              <td className="whitespace-nowrap px-4 py-3 text-right font-bold">
+              <td className="px-2 py-3 text-right font-bold sm:whitespace-nowrap sm:px-4">
                 {row.result ? RESULT_LABEL[row.result] : "진행 중"}
               </td>
               <td
-                className={`whitespace-nowrap px-4 py-3 text-right ${
+                className={`px-2 py-3 text-right sm:whitespace-nowrap sm:px-4 ${
                   row.result_pnl_percent === null
                     ? "text-gray-300 dark:text-gray-600"
                     : row.result_pnl_percent >= 0

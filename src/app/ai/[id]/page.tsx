@@ -133,7 +133,7 @@ export default async function AiTraderPage({ params }: { params: { id: string } 
           {latest && <p className="mt-2 text-xs text-gray-400">{latest.date} 기준</p>}
         </section>
 
-        <section className="rounded-2xl panel p-5">
+        <section className="panel rounded-2xl p-5">
           <h2 className="text-sm font-bold text-gray-900 dark:text-gray-100">전략</h2>
           <ul className="mt-3 flex list-disc flex-col gap-1.5 pl-5 text-sm leading-6 text-gray-700 dark:text-gray-300">
             {meta.rules.map((rule) => (
@@ -163,18 +163,18 @@ export default async function AiTraderPage({ params }: { params: { id: string } 
             보유 종목 ({holdings.length})
           </h2>
           {sortedHoldings.length === 0 ? (
-            <p className="rounded-2xl panel p-4 text-sm text-gray-400">
-              현재 현금만 보유
-            </p>
+            <p className="panel rounded-2xl p-4 text-sm text-gray-400">현재 현금만 보유</p>
           ) : (
-            <div className="overflow-x-auto rounded-2xl panel">
-              <table className="w-full min-w-[560px] border-collapse text-sm">
+            <div className="panel rounded-2xl">
+              <table className="w-full border-collapse text-sm">
                 <thead>
                   <tr className="border-b border-gray-100 text-gray-400 dark:border-gray-800">
                     <th className="px-4 py-3 text-left font-medium">종목</th>
                     <th className="px-4 py-3 text-right font-medium">방향</th>
-                    <th className="px-4 py-3 text-right font-medium">수량</th>
-                    <th className="px-4 py-3 text-right font-medium">평균단가</th>
+                    <th className="hidden px-4 py-3 text-right font-medium md:table-cell">수량</th>
+                    <th className="hidden px-4 py-3 text-right font-medium md:table-cell">
+                      평균단가
+                    </th>
                     <th className="px-4 py-3 text-right font-medium">평가액</th>
                     <th className="px-4 py-3 text-right font-medium">비중</th>
                   </tr>
@@ -187,8 +187,12 @@ export default async function AiTraderPage({ params }: { params: { id: string } 
                         key={`${holding.symbol}-${holding.openedAt}`}
                         className="border-b border-brand-cyan/10 last:border-0 hover:bg-brand-cyan/5"
                       >
-                        <td className="whitespace-nowrap px-4 py-3 font-semibold text-gray-900 dark:text-gray-100">
+                        <td className="px-4 py-3 font-semibold text-gray-900 dark:text-gray-100">
                           {displayAiSymbol(holding.symbol)}
+                          <p className="text-xs font-normal text-gray-400 md:hidden">
+                            {formatQuantity(holding.quantity)} · 평단{" "}
+                            {formatPrice(holding.avgPrice, holding.symbol)}
+                          </p>
                         </td>
                         <td
                           className={`whitespace-nowrap px-4 py-3 text-right font-bold ${isShort ? "text-blue-500" : "text-red-500"}`}
@@ -196,10 +200,10 @@ export default async function AiTraderPage({ params }: { params: { id: string } 
                           {isShort ? "숏" : "롱"}
                           {holding.leverage ? ` ${holding.leverage}x` : ""}
                         </td>
-                        <td className="whitespace-nowrap px-4 py-3 text-right text-gray-700 dark:text-gray-300">
+                        <td className="hidden whitespace-nowrap px-4 py-3 text-right text-gray-700 dark:text-gray-300 md:table-cell">
                           {formatQuantity(holding.quantity)}
                         </td>
-                        <td className="whitespace-nowrap px-4 py-3 text-right text-gray-700 dark:text-gray-300">
+                        <td className="hidden whitespace-nowrap px-4 py-3 text-right text-gray-700 dark:text-gray-300 md:table-cell">
                           {formatPrice(holding.avgPrice, holding.symbol)}
                         </td>
                         <td className="whitespace-nowrap px-4 py-3 text-right text-gray-700 dark:text-gray-300">
@@ -223,16 +227,16 @@ export default async function AiTraderPage({ params }: { params: { id: string } 
           <h2 className="mb-3 text-sm font-bold text-gray-900 dark:text-gray-100">
             매매 기록 (최근 {trades.length}건)
           </h2>
-          <div className="max-h-[560px] overflow-auto rounded-2xl panel">
-            <table className="w-full min-w-[640px] border-collapse text-sm">
-              <thead className="sticky top-0 bg-white dark:bg-gray-900">
+          <div className="panel rounded-2xl">
+            <table className="w-full border-collapse text-sm">
+              <thead>
                 <tr className="border-b border-gray-100 text-gray-400 dark:border-gray-800">
                   <th className="px-4 py-3 text-left font-medium">{isFutures ? "시각" : "날짜"}</th>
                   <th className="px-4 py-3 text-left font-medium">종목</th>
                   <th className="px-4 py-3 text-left font-medium">구분</th>
-                  <th className="px-4 py-3 text-right font-medium">수량</th>
-                  <th className="px-4 py-3 text-right font-medium">가격</th>
-                  <th className="px-4 py-3 text-left font-medium">이유</th>
+                  <th className="hidden px-4 py-3 text-right font-medium md:table-cell">수량</th>
+                  <th className="hidden px-4 py-3 text-right font-medium md:table-cell">가격</th>
+                  <th className="hidden px-4 py-3 text-left font-medium md:table-cell">이유</th>
                 </tr>
               </thead>
               <tbody>
@@ -241,25 +245,29 @@ export default async function AiTraderPage({ params }: { params: { id: string } 
                     key={i}
                     className="border-b border-brand-cyan/10 last:border-0 hover:bg-brand-cyan/5"
                   >
-                    <td className="whitespace-nowrap px-4 py-2.5 text-gray-500 dark:text-gray-400">
+                    <td className="px-4 py-2.5 text-gray-500 dark:text-gray-400 sm:whitespace-nowrap">
                       {formatTradeTime(trade.tradedAt, isFutures)}
                     </td>
-                    <td className="whitespace-nowrap px-4 py-2.5 font-semibold text-gray-900 dark:text-gray-100">
+                    <td className="px-4 py-2.5 font-semibold text-gray-900 dark:text-gray-100">
                       {displayAiSymbol(trade.symbol)}
+                      <p className="text-xs font-normal text-gray-400 md:hidden">
+                        {formatQuantity(trade.quantity)} · {formatPrice(trade.price, trade.symbol)}
+                      </p>
+                      <p className="text-xs font-normal text-gray-500 md:hidden">{trade.reason}</p>
                     </td>
                     <td
-                      className={`whitespace-nowrap px-4 py-2.5 font-bold ${sideColor(trade.side)}`}
+                      className={`px-4 py-2.5 font-bold sm:whitespace-nowrap ${sideColor(trade.side)}`}
                     >
                       {sideLabel(trade, isFutures)}
                       {trade.leverage ? ` ${trade.leverage}x` : ""}
                     </td>
-                    <td className="whitespace-nowrap px-4 py-2.5 text-right text-gray-700 dark:text-gray-300">
+                    <td className="hidden whitespace-nowrap px-4 py-2.5 text-right text-gray-700 dark:text-gray-300 md:table-cell">
                       {formatQuantity(trade.quantity)}
                     </td>
-                    <td className="whitespace-nowrap px-4 py-2.5 text-right text-gray-700 dark:text-gray-300">
+                    <td className="hidden whitespace-nowrap px-4 py-2.5 text-right text-gray-700 dark:text-gray-300 md:table-cell">
                       {formatPrice(trade.price, trade.symbol)}
                     </td>
-                    <td className="px-4 py-2.5 text-xs text-gray-500 dark:text-gray-400">
+                    <td className="hidden px-4 py-2.5 text-xs text-gray-500 dark:text-gray-400 md:table-cell">
                       {trade.reason}
                     </td>
                   </tr>
@@ -276,7 +284,7 @@ export default async function AiTraderPage({ params }: { params: { id: string } 
 
 function SummaryCard({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <div className="rounded-2xl panel p-4">
+    <div className="panel rounded-2xl p-4">
       <p className="text-xs text-gray-400">{label}</p>
       <p className="mt-1 text-lg font-extrabold text-gray-900 dark:text-gray-100">{children}</p>
     </div>

@@ -42,7 +42,7 @@ export default function StatementForm({
           required
           rows={3}
           defaultValue={defaultValues?.quote ?? ""}
-          className="resize-none rounded-lg border border-gray-200 px-3 py-2 text-sm text-gray-900 outline-none focus:border-brand-cyan dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100 dark:focus:border-brand-cyan"
+          className="resize-none rounded-lg border border-gray-200 px-3 py-2 text-sm text-gray-900 outline-none [field-sizing:content] focus:border-brand-cyan dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100 dark:focus:border-brand-cyan"
         />
       </label>
 
@@ -95,7 +95,7 @@ export default function StatementForm({
             rows={2}
             placeholder="예: 발언 후 3일간 코스피 -3.2%, 예측 적중"
             defaultValue={defaultValues?.result_note ?? ""}
-            className="resize-none rounded-lg border border-gray-200 px-3 py-2 text-sm text-gray-900 outline-none focus:border-brand-cyan dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100 dark:focus:border-brand-cyan"
+            className="resize-none rounded-lg border border-gray-200 px-3 py-2 text-sm text-gray-900 outline-none [field-sizing:content] focus:border-brand-cyan dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100 dark:focus:border-brand-cyan"
           />
         </label>
       </div>

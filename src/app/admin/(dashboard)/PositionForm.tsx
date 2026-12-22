@@ -118,7 +118,7 @@ export default function PositionForm({
             name="result_note"
             rows={2}
             defaultValue={defaultValues?.result_note ?? ""}
-            className={`resize-none ${INPUT_CLASS}`}
+            className={`resize-none ${INPUT_CLASS} [field-sizing:content]`}
           />
         </label>
       </div>
