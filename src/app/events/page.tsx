@@ -16,7 +16,7 @@ export const metadata: Metadata = {
 
 export default function EventsPage() {
   return (
-    <div className="min-h-screen pb-14 lg:pb-0 lg:pl-56">
+    <div className="plain-black min-h-screen pb-14 lg:pb-0 lg:pl-56">
       <Navbar active="events" />
       <main className="grid gap-8 px-6 py-6 xl:grid-cols-2">
         <MarketCalendar />
