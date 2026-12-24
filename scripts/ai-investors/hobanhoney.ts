@@ -1,4 +1,5 @@
 // AI 호반꿀: 박호두가 포지션을 열면 같은 종목·진입가로 반대 포지션을 잡고, 박호두가 닫을 때 같이 닫는다.
+// AI 호따꿀: 호반꿀의 모든 거래를 반대로, 즉 박호두와 같은 방향으로 따라 한다 (같은 함수에 방향만 다르게 돌린다).
 // 박호두는 큰 레버리지로 자주 잃다가 큰 추세 한 번에 크게 먹는 스타일이라, 매번 시드의 10%만 넣고
 // 레버리지도 박호두의 10%만 쓴다.
 import {
@@ -24,7 +25,8 @@ const DAY_MS = 86_400_000;
 
 interface Followed {
   symbol: string; // DB 형식 "BTC/USDT"
-  direction: "Long" | "Short"; // 호반꿀 방향 (박호두 반대)
+  traderDirection: "Long" | "Short"; // 박호두의 방향
+  direction: "Long" | "Short"; // 이 AI의 방향 (호반꿀은 박호두 반대, 호따꿀은 박호두와 같음)
   leverage: number;
   entryPrice: number;
   openedAt: number;
@@ -58,7 +60,7 @@ function kstDate(time: number) {
 const closedCandles = new Map<string, Candle[]>();
 
 // 박호두 행 중 따라 할 수 있는 것: 아직 열려 있거나, 자동 기록이라 종료가격이 남은 것.
-async function loadFollowed(now: number) {
+async function loadFollowed(now: number, mirror: boolean) {
   const rows = await getTraderPositions(HOBANHONEY_TARGET, HOBANHONEY_FOLLOW_FROM);
   const followed: Followed[] = [];
   for (const row of rows) {
@@ -78,7 +80,7 @@ async function loadFollowed(now: number) {
       // 강제청산 여부를 판정할 수 없으면 따라 하지 않는다.
       await logEvent(
         "error",
-        "Bybit 1분봉이 없어 AI 호반꿀이 따라 하지 않음",
+        "Bybit 1분봉이 없어 AI 호반꿀·호따꿀이 따라 하지 않음",
         `${row.symbol} ${row.created_at}`,
       );
       continue;
@@ -90,12 +92,10 @@ async function loadFollowed(now: number) {
       : candles.findLast((c) => c.time < closedAt! && c.low <= exitPrice && exitPrice <= c.high);
     followed.push({
       symbol: row.symbol,
-      direction: row.direction === "Long" ? "Short" : "Long",
+      traderDirection: row.direction,
+      direction: mirror ? (row.direction === "Long" ? "Short" : "Long") : row.direction,
       // 화면에 그대로 찍히므로 소수 첫째 자리까지만 (19 × 0.1이 1.9000000000000001로 나오는 것 방지)
-      leverage: Math.max(
-        1,
-        Math.round(Number(row.leverage) * HOBANHONEY_LEVERAGE_RATIO * 10) / 10,
-      ),
+      leverage: Math.max(1, Math.round(Number(row.leverage) * HOBANHONEY_LEVERAGE_RATIO * 10) / 10),
       entryPrice: Number(row.entry_price),
       openedAt,
       closedAt,
@@ -126,9 +126,10 @@ function liquidationPrice(direction: "Long" | "Short", entry: number, leverage: 
   return direction === "Long" ? entry * (1 - move) : entry * (1 + move);
 }
 
-export async function runHobanhoney(market: Market) {
+export async function runHobanhoney(market: Market, ai: "hobanhoney" | "hottakkul" = "hobanhoney") {
+  const mirror = ai === "hobanhoney";
   const now = Date.now();
-  const followed = await loadFollowed(now);
+  const followed = await loadFollowed(now, mirror);
 
   const events: Event[] = [];
   // 매월 10일 00:00 (KST) 입금
@@ -177,7 +178,7 @@ export async function runHobanhoney(market: Market) {
   ) => {
     const long = position.followed.direction === "Long";
     trades.push({
-      ai: "hobanhoney",
+      ai,
       traded_at: new Date(time).toISOString(),
       symbol: position.followed.symbol,
       side: closing ? (long ? "sell" : "cover") : long ? "buy" : "short",
@@ -216,7 +217,7 @@ export async function runHobanhoney(market: Market) {
         event.time,
         false,
         f.entryPrice,
-        `박호두 ${f.direction === "Long" ? "숏" : "롱"} 반대 진입 (증거금 $${margin.toFixed(2)}, 시드의 10%, 레버리지 ${f.leverage.toFixed(1)}배)`,
+        `박호두 ${f.traderDirection === "Long" ? "롱" : "숏"} ${mirror ? "반대" : "따라"} 진입 (증거금 $${margin.toFixed(2)}, 시드의 10%, 레버리지 ${f.leverage.toFixed(1)}배)`,
       );
 
       // 진입 다음 분부터 박호두가 실제로 닫았을 시각까지 1분봉 고가·저가가 강제청산가에 닿았는지 본다.
@@ -262,7 +263,7 @@ export async function runHobanhoney(market: Market) {
       // 같은 날 기록이 두 번(마지막 날) 생기지 않게 덮어쓴다.
       if (equity.at(-1)?.date === event.date) equity.pop();
       equity.push({
-        ai: "hobanhoney",
+        ai,
         date: event.date,
         cash,
         equity: cash + holdingValue,
@@ -272,7 +273,7 @@ export async function runHobanhoney(market: Market) {
   }
 
   const holdings: HoldingRow[] = [...open.values()].map((p) => ({
-    ai: "hobanhoney",
+    ai,
     symbol: p.followed.symbol,
     quantity: p.followed.direction === "Long" ? p.quantity : -p.quantity,
     avg_price: p.followed.entryPrice,
@@ -284,11 +285,13 @@ export async function runHobanhoney(market: Market) {
 }
 
 // 포지션 에이전트가 박호두 기록을 바꾼 뒤 부른다. 매일 도는 전체 계산을 기다리면 화면에 하루 늦게 나와서.
-// AI 호반꿀은 입금 환율만 시세가 필요해서, 출처에서 새로 받지 않고 DB에 쌓인 환율로 계산한다.
+// AI 호반꿀·호따꿀은 입금 환율만 시세가 필요해서, 출처에서 새로 받지 않고 DB에 쌓인 환율로 계산한다.
 export async function refreshHobanhoney() {
   // 없으면 1분봉을 하나도 못 받아 모든 포지션을 건너뛴 결과(거래 0건)로 덮어쓰게 된다.
   if (!process.env.SITE_URL || !process.env.CRON_SECRET)
     throw new Error("SITE_URL·CRON_SECRET 환경변수가 없어 1분봉을 받을 수 없음");
   const market = await loadStoredMarket(["KRW=X"]);
-  await saveResult({ ai: "hobanhoney", ...(await runHobanhoney(market)) });
+  for (const ai of ["hobanhoney", "hottakkul"] as const) {
+    await saveResult({ ai, ...(await runHobanhoney(market, ai)) });
+  }
 }

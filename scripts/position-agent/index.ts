@@ -234,10 +234,10 @@ async function runHobanhoneyRefresh() {
   const startedAt = Date.now();
   try {
     await refreshHobanhoney();
-    log("AI 호반꿀", `다시 계산함 (${((Date.now() - startedAt) / 1000).toFixed(1)}초)`);
+    log("AI 호반꿀·호따꿀", `다시 계산함 (${((Date.now() - startedAt) / 1000).toFixed(1)}초)`);
   } catch (error) {
-    log("AI 호반꿀", `다시 계산 실패: ${String(error)}`);
-    await logAgent("error", `[AI 호반꿀] 다시 계산 실패: ${String(error)}`).catch(() => {});
+    log("AI 호반꿀·호따꿀", `다시 계산 실패: ${String(error)}`);
+    await logAgent("error", `[AI 호반꿀·호따꿀] 다시 계산 실패: ${String(error)}`).catch(() => {});
   }
 }
 

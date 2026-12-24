@@ -20,6 +20,7 @@ export const AI_IDS = [
   "buffett",
   "burry",
   "hobanhoney",
+  "hottakkul",
   "wonyotti",
   "martin",
   "port",
@@ -36,7 +37,8 @@ export const KNOWN_CIKS: Record<string, string> = {
   AVB: "0000915912", // 2026-08 인수로 상장폐지 (SEC 목록에서 빠짐)
 };
 
-// ---- AI 호반꿀 (박호두 반대매매) ----
+// ---- AI 호반꿀 (박호두 반대매매) · AI 호따꿀 (호반꿀의 반대 = 박호두 따라 하기) ----
+// 두 AI는 방향만 다르고 시드 비율·레버리지·진입·종료가 모두 같다.
 export const HOBANHONEY_TARGET = "박호두";
 // 9/27 이전 박호두 기록은 관리자가 수동으로 넣어서 종료가격이 없다 → 자동 기록(종료가격 있음)부터 따라 한다.
 export const HOBANHONEY_FOLLOW_FROM = "2026-09-27";

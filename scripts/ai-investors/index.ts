@@ -38,6 +38,7 @@ async function main() {
 
   const hobanhoney = await runHobanhoney(market);
   await saveResult({ ai: "hobanhoney", ...hobanhoney });
+  await saveResult({ ai: "hottakkul", ...(await runHobanhoney(market, "hottakkul")) });
 
   const wonyotti = await runWonyotti(market);
   await saveResult({ ai: "wonyotti", ...wonyotti });
