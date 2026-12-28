@@ -5,7 +5,7 @@ import type { JournalEntry } from "@/lib/tradeJournal";
 
 // 매매원칙 준수 판정 (TODO 47 C1). 수치는 전부 총자산 대비 %.
 const WEIGHT_LIMIT = 10;
-const STOP_LOSS_TARGET = 1.5;
+export const STOP_LOSS_TARGET = 1.5;
 // 수수료·슬리피지·레버리지 반올림 때문에 원칙 수치와 조금씩 어긋나므로 허용하는 폭 (%p)
 const TOLERANCE = 0.3;
 // 1.8 - 1.5 같은 소수 뺄셈이 0.30000000000000004로 나와 경계값이 틀어지는 것을 막는다.
@@ -28,6 +28,11 @@ export function judgeStopLoss(lossPercentOfEquity: number) {
   return Math.abs(Math.abs(lossPercentOfEquity) - STOP_LOSS_TARGET) <= TOLERANCE + FLOAT_EPSILON;
 }
 
+// SL이 터진 것으로 볼 만큼 잃었는지 (허용 폭을 뺀 -1.2% 이상 손실). 손실한도의 SL 횟수를 셀 때 쓴다.
+export function isStopLossHit(pnlPercentOfEquity: number) {
+  return pnlPercentOfEquity <= -(STOP_LOSS_TARGET - TOLERANCE) + FLOAT_EPSILON;
+}
+
 export interface WithdrawalEvent {
   reachedAt: string;
   equity: number;
@@ -36,7 +41,7 @@ export interface WithdrawalEvent {
   done: boolean;
 }
 
-function isDollarCoin(flow: StoredCashFlow) {
+export function isDollarCoin(flow: StoredCashFlow) {
   return DOLLAR_COINS.includes(flow.coin);
 }
 

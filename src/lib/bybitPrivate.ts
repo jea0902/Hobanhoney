@@ -320,7 +320,16 @@ export async function getClosedPnl(
       };
       if (cursor) params.cursor = cursor;
       const json = await signedGet("/v5/position/closed-pnl", params);
-      if (json?.retCode !== 0) break;
+      // 실패를 "청산 없음"으로 돌려주면 손실한도가 남은 것처럼 보이므로 전체를 실패로 본다.
+      if (json?.retCode !== 0) {
+        logEvent(
+          "error",
+          "bybit_private",
+          "청산 거래 내역 조회 실패",
+          JSON.stringify(json).slice(0, 300),
+        );
+        return null;
+      }
       const page = (json?.result?.list ?? []) as RawClosedPnl[];
       rows.push(...page);
       cursor = json?.result?.nextPageCursor ?? "";
