@@ -54,7 +54,9 @@ export interface WinRateStats extends DirectionStats {
   short: DirectionStats;
 }
 
-interface ClosedTradeRow {
+export interface ClosedTradeRow {
+  // 그 열을 안 불러온 조회에서는 없음
+  order_id?: string;
   closed_pnl: number;
   direction: "Long" | "Short" | null;
   symbol: string;
@@ -64,6 +66,17 @@ interface ClosedTradeRow {
   closed_at: string;
   // 진입 시각. 체결 내역으로 나중에 채워서 비어 있을 수 있다(그 열을 안 불러온 조회에서는 없음).
   opened_at?: string | null;
+}
+
+// 이 시각 이후 청산된 기록 (매매 철칙 집계용).
+export async function getClosedTradeRows(sinceIso: string): Promise<ClosedTradeRow[]> {
+  const { data } = await getSupabase()
+    .from("closed_trades")
+    .select(
+      "order_id, closed_pnl, direction, symbol, avg_entry_price, entry_value, leverage, closed_at, opened_at",
+    )
+    .gte("closed_at", new Date(sinceIso).toISOString());
+  return (data ?? []) as ClosedTradeRow[];
 }
 
 export interface GroupedTrade {

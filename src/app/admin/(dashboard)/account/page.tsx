@@ -2,18 +2,25 @@ import AutoRefresh from "@/components/AutoRefresh";
 import BalanceChart from "@/components/founder/BalanceChart";
 import MonthlyPerformance from "@/components/founder/MonthlyPerformance";
 import RecentVsAllChart from "@/components/founder/RecentVsAllChart";
-import { getOwnerBalance, getOwnerPositions } from "@/lib/bybitPrivate";
+import { getClosedPnl, getOwnerBalance, getOwnerPositions } from "@/lib/bybitPrivate";
 import type { OwnerPosition } from "@/lib/bybitPrivate";
 import { getBalanceSnapshots } from "@/lib/balanceSnapshots";
 import { getCashFlows } from "@/lib/cashFlows";
-import { getMonthlyPnl, getPerformanceStats, getWinRateStats } from "@/lib/closedTrades";
+import {
+  getClosedTradeRows,
+  getMonthlyPnl,
+  getPerformanceStats,
+  getWinRateStats,
+} from "@/lib/closedTrades";
 import type { PerformanceSummary } from "@/lib/closedTrades";
 import { getJournalEntries } from "@/lib/tradeJournal";
 import { getUsdtKrwRate } from "@/lib/bithumb";
 import { displaySymbol } from "@/lib/symbol";
 import { getSupabase } from "@/lib/supabase";
+import { computeTradingRules, mergeLiveTrades, RULES_START } from "@/lib/tradingRules";
 import NoteSection from "./NoteSection";
 import type { NoteRow } from "./NoteSection";
+import RulesSection from "./RulesSection";
 
 export const dynamic = "force-dynamic";
 
@@ -36,6 +43,7 @@ function formatKrw(usd: number, rate: number) {
 // 이름을 "운영자 계좌"에서 바꾸고 순서를 재배치함 (2026-12, TODO 47 A3). 주소는 /admin/account 그대로.
 // 누구나 보는 운영자 기록(승률·종료 포지션)은 /traders/다크페페.
 export default async function AdminAccountPage() {
+  const now = Date.now();
   const [
     balance,
     positions,
@@ -47,6 +55,8 @@ export default async function AdminAccountPage() {
     journalEntries,
     krwRate,
     notesResult,
+    closedRows,
+    liveTrades,
   ] = await Promise.all([
     getOwnerBalance(),
     getOwnerPositions(),
@@ -58,7 +68,17 @@ export default async function AdminAccountPage() {
     getJournalEntries(),
     getUsdtKrwRate(),
     getSupabase().from("founder_notes").select("id, kind, content").order("created_at"),
+    getClosedTradeRows(RULES_START),
+    // DB는 6시간마다 쌓이므로, 손실한도에 방금 끝난 거래가 들어가게 이번 주(최대 7일) 청산은 직접 조회한다.
+    getClosedPnl(now - 7 * 24 * 60 * 60 * 1000, now),
   ]);
+  const rules = computeTradingRules({
+    rows: mergeLiveTrades(closedRows, liveTrades ?? []),
+    positions: positions ?? [],
+    snapshots,
+    cashFlows,
+    now,
+  });
   const notes = (notesResult.data ?? []) as NoteRow[];
   // null(SL 여부를 알 수 없음)은 경고하지 않는다.
   const positionsWithoutStopLoss = (positions ?? []).filter(
@@ -88,6 +108,8 @@ export default async function AdminAccountPage() {
           </p>
         </div>
       )}
+
+      <RulesSection rules={rules} limitsAvailable={liveTrades !== null && positions !== null} />
 
       <NoteSection
         kind="principle"
