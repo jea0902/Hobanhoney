@@ -4,6 +4,8 @@
 // 매번 2026-03-06부터 처음부터 다시 계산한다 — 상태를 이어 붙이는 것보다 단순하고, 데이터가 고쳐지면 결과도 따라 고쳐진다.
 import { runBurry } from "./burry.ts";
 import { runBuffett } from "./buffett.ts";
+import { HOBANHONEY_AIS } from "./config.ts";
+import type { HobanhoneyAiId } from "./config.ts";
 import { DRY_RUN, logEvent, saveResult } from "./db.ts";
 import { runFearGreed, runKoreanAnt, runPort, runWallstreet } from "./funds.ts";
 import { runHobanhoney } from "./hobanhoney.ts";
@@ -36,9 +38,9 @@ async function main() {
     });
   }
 
-  const hobanhoney = await runHobanhoney(market);
-  await saveResult({ ai: "hobanhoney", ...hobanhoney });
-  await saveResult({ ai: "hottakkul", ...(await runHobanhoney(market, "hottakkul")) });
+  for (const ai of Object.keys(HOBANHONEY_AIS) as HobanhoneyAiId[]) {
+    await saveResult({ ai, ...(await runHobanhoney(market, ai)) });
+  }
 
   const wonyotti = await runWonyotti(market);
   await saveResult({ ai: "wonyotti", ...wonyotti });

@@ -88,6 +88,7 @@ export default async function AiTraderPage({ params }: { params: { id: string } 
   const isFutures =
     meta.id === "hobanhoney" ||
     meta.id === "hottakkul" ||
+    meta.id === "jjapbankkul" ||
     meta.id === "wonyotti" ||
     meta.id === "martin";
 

@@ -21,6 +21,7 @@ export const AI_IDS = [
   "burry",
   "hobanhoney",
   "hottakkul",
+  "jjapbankkul",
   "wonyotti",
   "martin",
   "port",
@@ -37,15 +38,20 @@ export const KNOWN_CIKS: Record<string, string> = {
   AVB: "0000915912", // 2026-08 인수로 상장폐지 (SEC 목록에서 빠짐)
 };
 
-// ---- AI 호반꿀 (박호두 반대매매) · AI 호따꿀 (호반꿀의 반대 = 박호두 따라 하기) ----
-// 두 AI는 방향만 다르고 시드 비율·레버리지·진입·종료가 모두 같다.
-export const HOBANHONEY_TARGET = "박호두";
+// ---- AI 호반꿀 (박호두 반대매매) · AI 호따꿀 (호반꿀의 반대 = 박호두 따라 하기) · AI 짭반꿀 (짭구 반대매매) ----
+// 세 AI는 대상 트레이더와 방향만 다르고 시드 비율·레버리지 비율·진입·종료 규칙이 모두 같다.
+export const HOBANHONEY_AIS = {
+  hobanhoney: { target: "박호두", mirror: true },
+  hottakkul: { target: "박호두", mirror: false },
+  jjapbankkul: { target: "짭구", mirror: true },
+} as const;
+export type HobanhoneyAiId = keyof typeof HOBANHONEY_AIS;
 // 9/27 이전 박호두 기록은 관리자가 수동으로 넣어서 종료가격이 없다 → 자동 기록(종료가격 있음)부터 따라 한다.
 export const HOBANHONEY_FOLLOW_FROM = "2026-09-27";
 export const HOBANHONEY_MARGIN_RATIO = 0.1; // 매번 시드의 10%를 증거금으로
 // 박호두는 방송에서 크게 보이는 레버리지로 크로스 매매해서, 그대로 따라 하면 강제청산이 너무 많이 난다.
 // 2026-12-04 같은 기록으로 계산: 100% -85%, 50% -82%, 25% -52%, 10% -24% (모두 수수료 포함, 1배 미만은 1배로).
-export const HOBANHONEY_LEVERAGE_RATIO = 0.1; // 박호두 레버리지의 이 비율만 쓴다 (최소 1배)
+export const HOBANHONEY_LEVERAGE_RATIO = 0.1; // 대상 트레이더 레버리지의 이 비율만 쓴다 (최소 1배)
 // Bybit 테이커 수수료와 BTC 기준 유지증거금률. 펀딩비는 계산하지 않는다.
 export const FUTURES_FEE = 0.00055;
 // Bybit 메이커 수수료. AI 워뇨띠의 지정가 체결(진입·물타기·익절)에 쓴다.
