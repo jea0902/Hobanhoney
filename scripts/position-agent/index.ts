@@ -3,7 +3,7 @@
 import { createHash } from "node:crypto";
 import { setTimeout as sleep } from "node:timers/promises";
 import type { PositionRow } from "../../src/types/position.ts";
-import { HOBANHONEY_TARGET } from "../ai-investors/config.ts";
+import { HOBANHONEY_AIS } from "../ai-investors/config.ts";
 import { refreshHobanhoney } from "../ai-investors/hobanhoney.ts";
 import {
   FAILED_READINGS_ALERT,
@@ -215,7 +215,8 @@ async function apply(
 
   log(traderName, `${DRY_RUN ? "[dry-run] " : ""}${summary}`);
   if (!DRY_RUN) await logAgent("info", `[${traderName}] ${summary}`, evidence);
-  if (!DRY_RUN && traderName === HOBANHONEY_TARGET) scheduleHobanhoney();
+  if (!DRY_RUN && Object.values(HOBANHONEY_AIS).some((ai) => ai.target === traderName))
+    scheduleHobanhoney();
 }
 
 let hobanhoneyTimer: NodeJS.Timeout | null = null;
@@ -234,10 +235,15 @@ async function runHobanhoneyRefresh() {
   const startedAt = Date.now();
   try {
     await refreshHobanhoney();
-    log("AI 호반꿀·호따꿀", `다시 계산함 (${((Date.now() - startedAt) / 1000).toFixed(1)}초)`);
+    log(
+      "AI 호반꿀·호따꿀·짭반꿀",
+      `다시 계산함 (${((Date.now() - startedAt) / 1000).toFixed(1)}초)`,
+    );
   } catch (error) {
-    log("AI 호반꿀·호따꿀", `다시 계산 실패: ${String(error)}`);
-    await logAgent("error", `[AI 호반꿀·호따꿀] 다시 계산 실패: ${String(error)}`).catch(() => {});
+    log("AI 호반꿀·호따꿀·짭반꿀", `다시 계산 실패: ${String(error)}`);
+    await logAgent("error", `[AI 호반꿀·호따꿀·짭반꿀] 다시 계산 실패: ${String(error)}`).catch(
+      () => {},
+    );
   }
 }
 

@@ -23,6 +23,7 @@ const COLORS: Record<string, [string, string]> = {
   wonyotti: ["#c92a2a", "#f03e3e"],
   hobanhoney: ["#f76707", "#ff922b"],
   hottakkul: ["#d6336c", "#f06595"],
+  jjapbankkul: ["#8d5524", "#c68642"],
   wallstreet: ["#e0a800", "#fab005"],
   korean_ant: ["#2f9e44", "#40c057"],
   fear_greed: ["#1c7ed6", "#339af0"],
